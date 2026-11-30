@@ -43,6 +43,16 @@ function sameCardData(a, b) {
   return a.punches.every((p, i) => p.code === b.punches[i].code && p.time === b.punches[i].time);
 }
 
+/** `next` est la même course que `prev`, en plus complet (arrivée ajoutée, ou poinçons en plus). */
+export function completes(prev, next) {
+  if (prev.start != null && prev.start !== next.start) return false;
+  const a = prev.punches || [];
+  const b = next.punches || [];
+  if (b.length < a.length || !a.every((p, i) => p.code === b[i].code && p.time === b[i].time)) return false;
+  if (prev.finish == null && next.finish != null) return true;
+  return b.length > a.length && (prev.finish == null || prev.finish === next.finish);
+}
+
 export function handleCard(card, source = 'station') {
   if (!store.eventId || store.status !== 'ready') {
     toast(`Puce ${card.number} lue, mais aucune épreuve n'est ouverte : ouvrez l'épreuve puis relisez la puce.`, 'error');
@@ -73,6 +83,19 @@ export function handleCard(card, source = 'station') {
     bus.emit('readout', { id: same.id, duplicate: true });
     toast(`Puce ${read.number} déjà lue — résultat inchangé.`, 'info');
     feedback(same.id, { print: false });
+    return;
+  }
+
+  // Puce lue avant le poinçon d'arrivée, puis relue après : même départ, mêmes poinçons (et éventuellement
+  // d'autres), mais cette fois l'arrivée. La nouvelle lecture remplace la précédente (archivée) au lieu de
+  // créer une anomalie « puce déjà lue ».
+  const completed = [...store.cards.values()].find((r) => r.number === read.number && r.competitorId && !r.archived && completes(r, read));
+  if (completed) {
+    mutate([putOp('card', { ...completed, competitorId: null, archived: true, supersededBy: read.id }), putOp('card', { ...read, competitorId: completed.competitorId })]);
+    readout.lastId = read.id;
+    bus.emit('readout', { id: read.id });
+    toast(`Puce ${read.number} relue après l'arrivée : cette lecture complète remplace la précédente.`, 'info', { duration: 7000 });
+    feedback(read.id);
     return;
   }
 
