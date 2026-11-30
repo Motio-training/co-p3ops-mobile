@@ -52,19 +52,19 @@ function ResultTable({ rows, onOpen }) {
 }
 
 function ScoreTable({ rows, onOpen }) {
-  return html`<div class="table-wrap"><table class="table results-table">
+  return html`<div class="table-wrap"><table class="table results-table score-cards">
     <thead><tr><th class="num w-pl">Pl.</th><th>Nom</th><th class="num">Temps</th><th class="num">Balises</th><th class="num">1re balise</th><th class="num">Note /20</th><th></th></tr></thead>
     <tbody>
       ${rows.map(({ comp, res, place }) => {
         const named = comp.lastName || comp.firstName;
         return html`<tr key=${comp.id} class=${'clickable' + (res.status === 'RUN' ? ' dim' : '')} onClick=${() => onOpen(comp)}>
-          <td class="num w-pl"><strong>${place ?? ''}</strong></td>
-          <td>${named ? html`<strong>${personName(comp)}</strong>` : html`<span class="text-warn">${personName(comp)}</span>`}</td>
-          <td class="num mono">${res.status === 'RUN' ? '' : fmtDuration(res.time)}</td>
-          <td class="num">${res.validated != null ? html`<span class=${res.missing.length ? 'text-err' : ''}>${res.validated}/${res.totalControls}</span>` : ''}</td>
-          <td class="num">${res.first?.expected != null ? html`<span class=${res.first.ok ? 'text-ok' : 'text-err'}>${res.first.ok ? '✓' : '✗'} ${res.first.expected}</span>` : ''}</td>
-          <td class="num"><strong class="note">${res.note ?? ''}</strong></td>
-          <td class="w-status">${(res.status !== 'OK' || comp.nc) && html`<${StatusPill} status=${res.status} nc=${comp.nc} />`}</td>
+          <td class="num w-pl sc-pl"><strong>${place ?? ''}</strong></td>
+          <td class="sc-name">${named ? html`<strong>${personName(comp)}</strong>` : html`<span class="text-warn">${personName(comp)}</span>`}</td>
+          <td class="num mono sc-time">${res.status === 'RUN' ? '' : fmtDuration(res.time)}</td>
+          <td class="num sc-bal" data-l="Balises">${res.validated != null ? html`<span class=${res.missing.length ? 'text-err' : ''}>${res.validated}/${res.totalControls}</span>` : ''}</td>
+          <td class="num sc-first" data-l="1re">${res.first?.expected != null ? html`<span class=${res.first.ok ? 'text-ok' : 'text-err'}>${res.first.ok ? '✓' : '✗'} ${res.first.expected}</span>` : ''}</td>
+          <td class="num sc-note"><strong class="note">${res.note ?? ''}</strong>${res.note != null ? html`<small class="sc-on20">/20</small>` : ''}</td>
+          <td class="w-status sc-status">${(res.status !== 'OK' || comp.nc) && html`<${StatusPill} status=${res.status} nc=${comp.nc} />`}</td>
         </tr>`;
       })}
     </tbody>

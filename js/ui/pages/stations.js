@@ -418,20 +418,20 @@ function StationsTab() {
 
     <${Card} title=${`Boîtiers contrôlés (${known.length})`} pad=${false} class="mt">
       ${known.length
-        ? html`<div class="table-wrap"><table class="table">
+        ? html`<div class="table-wrap"><table class="table table-cards">
             <thead><tr><th>Dernier contrôle</th><th>Boîtier</th><th>Fonction</th><th class="num">N°</th><th>Batterie</th><th>Heure</th><th>Mis à l'heure</th></tr></thead>
             <tbody>
               ${[...known]
                 .sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0))
                 .map(
                   (b) => html`<tr key=${b.serial}>
-                    <td>${b.checkedAt ? new Date(b.checkedAt).toLocaleDateString('fr-FR') : '—'} <span class="muted small mono">${b.checkedAt ? new Date(b.checkedAt).toLocaleTimeString('fr-FR').slice(0, 5) : ''}</span></td>
-                    <td>${b.model || 'Boîtier'} <span class="mono">${b.serial}</span></td>
+                    <td data-l="Contrôlé le">${b.checkedAt ? new Date(b.checkedAt).toLocaleDateString('fr-FR') : '—'} <span class="muted small mono">${b.checkedAt ? new Date(b.checkedAt).toLocaleTimeString('fr-FR').slice(0, 5) : ''}</span></td>
+                    <td class="tc-main"><strong>${b.model || 'Boîtier'} <span class="mono">${b.serial}</span></strong></td>
                     <td>${b.mode != null ? modeLabel(b.mode) : '—'}</td>
-                    <td class="num mono">${b.code ?? ''}</td>
+                    <td class="num mono" data-l="N°">${b.code ?? ''}</td>
                     <td><${BatteryGauge} percent=${b.battery} /></td>
                     <td class=${b.drift != null && Math.abs(b.drift) > 2 ? 'text-warn' : ''}>${fmtDrift(b.drift)}</td>
-                    <td>${b.clockSetAt ? new Date(b.clockSetAt).toLocaleDateString('fr-FR') : html`<span class="muted">—</span>`}</td>
+                    <td data-l="Mis à l'heure le">${b.clockSetAt ? new Date(b.clockSetAt).toLocaleDateString('fr-FR') : html`<span class="muted">—</span>`}</td>
                   </tr>`
                 )}
             </tbody>

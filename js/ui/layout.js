@@ -105,6 +105,16 @@ export function EventShell({ eventId, page, sub }) {
   useEffect(() => {
     openEvent(eventId);
   }, [eventId]);
+  // Téléphone : le menu du bas défile pour montrer l'onglet en cours
+  useEffect(() => {
+    const el = document.querySelector('.sidebar .nav-item.active');
+    const bar = el?.closest('.sidebar');
+    if (el && bar && bar.scrollWidth > bar.clientWidth) {
+      const r = el.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      if (r.left < b.left || r.right > b.right) bar.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+    }
+  }, [page, s.status, s.eventId]);
 
   if (s.eventId !== eventId || s.status === 'loading' || s.status === 'idle') {
     return html`<div class="fullscreen-center"><${Spinner} label="Ouverture de l'épreuve…" /></div>`;

@@ -5141,3 +5141,179 @@ button.rank-row {
 .code-row .input {
   flex: 1;
 }
+
+/* Liste des courses (« Charger une course ») sur téléphone : une fiche par course,
+   date et nom en haut, état en dessous, « Plus » dans le coin. */
+@media (max-width: 760px) {
+  .event-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0;
+    padding: 0;
+  }
+  .event-list button.event-main {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-areas:
+      'date info'
+      'date state';
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: start;
+    padding: 12px 4px 12px 12px;
+  }
+  .event-main .event-date {
+    grid-area: date;
+    width: 46px;
+    height: 46px;
+  }
+  .event-main .event-info {
+    grid-area: info;
+  }
+  .event-main .event-info strong {
+    font-size: 16px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .event-main .event-info .muted {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .event-main > .badge {
+    grid-area: state;
+    justify-self: start;
+    white-space: normal;
+  }
+  .event-main > .icon {
+    display: none;
+  }
+  .event-item > .menu,
+  .event-item > div:last-child {
+    margin: 10px 10px 0 0;
+  }
+}
+
+/* Tableaux en fiches sur téléphone (.table-cards) : une fiche par ligne, plus de colonnes coupées */
+@media (max-width: 760px) {
+  .table-cards thead {
+    display: none;
+  }
+  .table-cards,
+  .table-cards tbody {
+    display: block;
+    width: 100%;
+  }
+  .table-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-cards td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    white-space: normal;
+  }
+  .table-cards td.tc-main,
+  .table-cards td.tc-wide,
+  .table-cards tr.list-sep td {
+    flex-basis: 100%;
+  }
+  .table-cards td.tc-main strong {
+    font-size: 15.5px;
+  }
+  .table-cards td[data-l]::before {
+    content: attr(data-l) ' ';
+    color: var(--text-3);
+    font-family: var(--font);
+    font-size: 12px;
+  }
+  .table-cards td[data-l]:empty,
+  .table-cards td.tc-hide-m {
+    display: none;
+  }
+}
+
+.sc-on20 {
+  display: none;
+}
+/* Notes (course au score) sur téléphone : place, nom et note en grand ; temps et balises dessous */
+@media (max-width: 760px) {
+  .score-cards thead {
+    display: none;
+  }
+  .score-cards,
+  .score-cards tbody {
+    display: block;
+    width: 100%;
+  }
+  .score-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .score-cards td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+  }
+  .score-cards .sc-pl {
+    width: 26px;
+    flex: none;
+  }
+  .score-cards .sc-name {
+    flex: 1 1 0;
+    min-width: 0;
+    order: 1;
+  }
+  .score-cards .sc-pl {
+    order: 0;
+  }
+  .score-cards .sc-note {
+    order: 2;
+    font-size: 18px;
+  }
+  .score-cards .sc-on20 {
+    display: inline;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .score-cards .sc-status {
+    order: 3;
+  }
+  .score-cards .sc-time {
+    order: 4;
+    margin-left: 36px;
+  }
+  .score-cards .sc-bal {
+    order: 5;
+  }
+  .score-cards .sc-first {
+    order: 6;
+  }
+  /* passage à la ligne entre le nom et les détails */
+  .score-cards tr::after {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .score-cards td[data-l]::before {
+    content: attr(data-l) ' ';
+    color: var(--text-3);
+    font-size: 12px;
+  }
+  .score-cards td:empty {
+    display: none;
+  }
+}

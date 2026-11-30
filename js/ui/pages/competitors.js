@@ -396,7 +396,7 @@ export function CompetitorsPage() {
             </select>
             <span class="muted small">${namedCount} ${score ? 'personnel' : 'inscrit'}${namedCount > 1 ? 's' : ''} affiché${namedCount > 1 ? 's' : ''}${list.length > namedCount ? ` · ${list.length - namedCount} puce${list.length - namedCount > 1 ? 's' : ''} sans nom` : ''}</span>
           </div>
-          <div class="table-wrap"><table class="table">
+          <div class="table-wrap"><table class="table table-cards">
             <thead><tr><th>Nom</th>${score ? html`<th>Section</th><th class="num">1re balise</th>` : html`<th>Club</th><th>Catégorie</th>`}<th class="num">Puce</th><th class="num">Départ</th><th>Résultat</th></tr></thead>
             <tbody>
               ${list.slice(0, limit).map((c, i, shown) => {
@@ -411,13 +411,13 @@ export function CompetitorsPage() {
                     </td></tr>`
                   : null;
                 return html`${sep}<tr key=${c.id} class=${'clickable' + (named ? '' : ' row-free')} onClick=${() => setEditing(c)}>
-                  <td>${named ? html`<strong>${personName(c)}</strong>` : html`<span class="free-chip"><${Icon} name="userPlus" size=${15} /> Inscrire sur cette puce</span>`}</td>
+                  <td class="tc-main">${named ? html`<strong>${personName(c)}</strong>` : html`<span class="free-chip"><${Icon} name="userPlus" size=${15} /> Inscrire sur cette puce</span>`}</td>
                   ${score
-                    ? html`<td>${c.section ? sectionLabel(c.section) : html`<span class="muted">—</span>`}</td><td class="num mono">${c.firstControl ?? ''}</td>`
+                    ? html`<td>${c.section ? sectionLabel(c.section) : html`<span class="muted">—</span>`}</td><td class="num mono" data-l="1re balise">${c.firstControl ?? ''}</td>`
                     : html`<td>${c.club}</td><td>${cls ? cls.name : html`<span class="text-warn">—</span>`}</td>`}
-                  <td class="num mono">${c.card || html`<span class="text-warn">—</span>`}${c.rented ? html` <${Badge} kind="info" title="Puce prêtée">L<//>` : ''}</td>
-                  <td class="num mono">${fmtClock(c.startTime)}</td>
-                  <td>
+                  <td class="num mono" data-l="Puce">${c.card || html`<span class="text-warn">—</span>`}${c.rented ? html` <${Badge} kind="info" title="Puce prêtée">L<//>` : ''}</td>
+                  <td class=${'num mono' + (score ? ' tc-hide-m' : '')} data-l="Départ">${fmtClock(c.startTime)}</td>
+                  <td class="tc-wide">
                     ${!named && res.status === 'RUN' ? html`<span class="muted small">Disponible</span>` : html`<${StatusPill} status=${res.status} nc=${c.nc} />`}
                     ${score && res.note != null ? html` <strong>${res.note}/20</strong>` : ''}
                     ${res.time != null && res.status !== 'RUN' ? html` <span class="mono">${fmtDuration(res.time)}</span>` : ''}
