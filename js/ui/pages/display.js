@@ -149,6 +149,20 @@ function Banner({ item, index, count, onPrev, onNext }) {
       ' unknown'
     );
   }
+  // Puce passée au lecteur AVANT le boîtier d'arrivée : tout le bandeau en rouge, à la vue de tous
+  if (active.finish == null) {
+    return frame(
+      html`
+        <div class="last-who">
+          <span class="last-label">${label}</span>
+          <strong>${personName(comp)}</strong>
+          <span>${sectionOf(comp)} · Puce <span class="mono">${active.number}</span></span>
+        </div>
+        <div class="last-alert" role="alert">MANQUE ARRIVÉE !!<small>Poinçonnez le boîtier d'arrivée, puis repassez la puce au lecteur</small></div>
+      `,
+      ' no-finish'
+    );
+  }
   const ok = res.status === 'OK' && res.note != null;
   // 1re balise : celle poinçonnée en premier par le coureur, en vert si c'est la balise imposée, en rouge sinon
   const first = res.first || {};
@@ -232,7 +246,9 @@ function ScoreDisplay() {
           <span class="d-sub mono">${row.res.status === 'OK' ? fmtDuration(row.res.time) : ''}</span>
           <span class="d-time mono">${row.res.status === 'OK' && row.res.note != null
             ? html`${row.res.note}<small class="d-unit">/20</small>`
-            : html`<span class="d-st">${STATUS_LABEL[row.res.status]}</span>`}</span>
+            : row.res.status === 'DNF'
+              ? html`<span class="d-st d-st-alert">Manque arrivée</span>`
+              : html`<span class="d-st">${STATUS_LABEL[row.res.status]}</span>`}</span>
         </button>`
       )}
     </main>
