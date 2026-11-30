@@ -9,6 +9,7 @@ import { Logo } from '../icons.js';
 import { go } from '../hooks.js';
 import { EventModal } from './event-form.js';
 import { quitApp } from '../quit.js';
+import { SyncModal, syncLabel, useSync } from './sync.js';
 
 /** État d'une course, d'après ses données enregistrées. */
 export function eventState(item) {
@@ -140,6 +141,8 @@ function Tile({ icon, title, text, onClick, primary, disabled }) {
 export function HomePage() {
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const syncState = useSync();
   const readonly = store.readonly;
 
   const create = async (ev) => {
@@ -166,6 +169,7 @@ export function HomePage() {
       <${Tile} icon="route" title="Circuits" text="Créer et modifier les circuits" onClick=${() => go('circuits')} />
       <${Tile} icon="trophy" title="Barèmes" text="Créer et modifier les barèmes" onClick=${() => go('baremes')} />
       <${Tile} icon="settings" title="Boîtiers et puces" text="Heure, batterie et numéro des boîtiers · lecture et effacement des puces" onClick=${() => go('boitiers')} />
+      <${Tile} icon="refresh" title="Synchronisation" text=${`PC, tablettes, espace web : ${syncLabel(syncState)}`} onClick=${() => setSyncing(true)} />
     </div>`}
 
     <p class="home-foot muted">
@@ -175,6 +179,7 @@ export function HomePage() {
       html`<br />Résultats consultables depuis le réseau local : ${store.serverInfo.addresses.map((a) => html`<code>http://${a}:${store.serverInfo.port}/</code> `)}`}
     </p>
     ${loading && html`<${LoadModal} onClose=${() => setLoading(false)} />`}
+    ${syncing && html`<${SyncModal} onClose=${() => setSyncing(false)} />`}
     ${creating && html`<${EventModal} title="Nouvelle course" submitLabel="Créer la course" onSubmit=${create} onClose=${() => setCreating(false)} />`}
   </div>`;
 }

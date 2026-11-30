@@ -5115,3 +5115,29 @@ button.rank-row {
   box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0, 0, 0, 0.35);
   scale: 1.35;
 }
+
+/* Synchronisation entre appareils */
+.sync-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--ok-soft);
+  margin: 10px 0;
+}
+.sync-state.sync-error {
+  background: var(--err-soft);
+}
+.sync-state.sync-offline,
+.sync-state.sync-syncing {
+  background: var(--info-soft);
+}
+.code-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.code-row .input {
+  flex: 1;
+}

@@ -12,6 +12,7 @@ import { DisplayPage } from './ui/pages/display.js';
 import { StationsPage } from './ui/pages/stations.js';
 import { SettingsPage } from './ui/pages/settings.js';
 import { ExportPreviewHost } from './ui/pages/export-preview.js';
+import { initSync } from './ui/pages/sync.js';
 
 function App() {
   const route = useRoute();
@@ -36,6 +37,7 @@ window.addEventListener('beforeunload', (e) => {
 await initInfo();
 initReadout();
 startHeartbeat();
+initSync();
 render(html`<${App} />`, document.getElementById('app'));
 
 // L'interface a démarré : le diagnostic « navigateur incompatible » (index.html) n'a plus lieu d'être.

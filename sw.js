@@ -1,7 +1,7 @@
 // CO - P3OPS Mobile : fonctionnement hors connexion. Tous les fichiers de l'application sont gardés
 // dans le téléphone à la première ouverture ; ensuite l'appli s'ouvre même sans réseau.
 // (Fichier généré par mobile/construire-mobile.py : la liste et la version sont remplies à la construction.)
-const VERSION = "co-p3ops-mobile-20261127-387be33b81";
+const VERSION = "co-p3ops-mobile-20261130-42406467f7";
 const FILES = [
  "./",
  "css/mobile.css",
@@ -18,6 +18,7 @@ const FILES = [
  "js/core/settings.js",
  "js/core/sound.js",
  "js/core/store.js",
+ "js/core/sync.js",
  "js/core/time.js",
  "js/core/util.js",
  "js/domain/results.js",
@@ -71,6 +72,7 @@ const FILES = [
  "js/ui/pages/settings.js",
  "js/ui/pages/starts.js",
  "js/ui/pages/stations.js",
+ "js/ui/pages/sync.js",
  "js/ui/quit.js",
  "manifest.webmanifest",
  "reglages-initiaux.json",

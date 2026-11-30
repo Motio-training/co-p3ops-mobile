@@ -15,6 +15,9 @@ function emit() {
   bus.emit('settings', settings);
 }
 
+// Réglages modifiés sur un autre appareil (synchronisation) : on les relit
+bus.on('sync-settings', () => loadSettings(true));
+
 /** Barème CM1 « Course d'Orientation Militaire », proposé par défaut. */
 export function defaultBareme() {
   return { id: 'cm1', name: 'Barème CM1', ...structuredCopy(DEFAULT_SCORING) };
