@@ -16,6 +16,7 @@ import { ReadDetail } from './readout-view.js';
 import { preparationChecks } from './guide.js';
 import { isScoreMode } from '../../domain/results.js';
 import { go } from '../hooks.js';
+import { AbsentsModal } from './absents.js';
 
 async function connectReal(anyPort = false) {
   unlockAudio();
@@ -166,6 +167,7 @@ function RaceStatus() {
   const read = assigned.filter((c) => d.readsByComp.has(c.id)).length;
   const totalReads = [...d.readsByComp.keys()].length;
   const out = assigned.length - read;
+  const absentCount = [...s.competitors.values()].filter((c) => c.status === 'DNS' && (c.lastName || c.firstName)).length;
 
   return html`<div class="race-status-row">
     <section class=${'race-status ' + (ok ? 'ok' : 'bad')}>
@@ -181,7 +183,8 @@ function RaceStatus() {
       ${assigned.length
         ? html`<div class="race-count-main"><b>${read}</b><span>/ ${assigned.length}</span></div>
             <div class="race-count-label">puces lues</div>
-            <div class=${'race-count-out' + (out === 0 ? ' zero' : '')}>${out === 0 ? 'Tout le monde est rentré' : `${plural(out, 'coureur encore', 'coureurs encore')} sur le circuit`}</div>`
+            <div class=${'race-count-out' + (out === 0 ? ' zero' : '')}>${out === 0 ? 'Tout le monde est rentré' : `${plural(out, 'coureur encore', 'coureurs encore')} sur le circuit`}</div>
+            ${absentCount > 0 && html`<div class="race-count-abs">${plural(absentCount, 'absent (non partant)', 'absents (non partants)')}</div>`}`
         : html`<div class="race-count-main"><b>${totalReads}</b></div>
             <div class="race-count-label">doigt${totalReads > 1 ? 's' : ''} lu${totalReads > 1 ? 's' : ''}</div>
             <div class="race-count-out muted">Noms saisis à la lecture</div>`}
@@ -224,6 +227,8 @@ export function ReadoutPage() {
 
   const todo = d.unassigned;
   const current = selected && s.cards.has(selected) ? selected : null;
+  const [absents, setAbsents] = useState(false);
+  const started = !!s.event?.startedAt || s.cards.size > 0;
 
   return html`
     <${PageHeader}
@@ -232,8 +237,10 @@ export function ReadoutPage() {
     >
       <${Toggle} checked=${autoPrint} onChange=${setAutoPrint} label="Ticket automatique" title="Imprimer le ticket de temps intermédiaires à chaque lecture" />
       <${Toggle} checked=${sound} onChange=${setSound} label="Son" />
+      ${started && !s.readonly && html`<${Button} icon="users" onClick=${() => setAbsents(true)} title="Cocher les personnels absents ou non partants, section par section">Noter les absents</${Button}>`}
       ${isScoreMode(s.event) && html`<${Button} icon="check" onClick=${() => go(`e/${s.eventId}/deroule/controle`)} title="Contrôle des anomalies puis export des notes">Terminer la course</${Button}>`}
     <//>
+    ${absents && html`<${AbsentsModal} onClose=${() => setAbsents(false)} />`}
     <${RaceStatus} />
     ${(!isScoreMode(s.event) || st.connected || st.state === 'connecting') && html`<${StationPanel} />`}
 

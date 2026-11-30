@@ -5377,3 +5377,87 @@ button.rank-row {
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+/* « Noter les absents » : une ligne par personnel, cochée d'un appui */
+.abs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+}
+.abs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.abs-row:hover {
+  border-color: var(--border-strong);
+}
+.abs-box {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.abs-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+.abs-state {
+  flex: none;
+  color: var(--text-3);
+  font-size: 13px;
+}
+.abs-row.on {
+  background: var(--err-soft);
+  border-color: var(--err);
+}
+.abs-row.on .abs-box {
+  background: var(--err);
+  border-color: var(--err);
+}
+.abs-row.on .abs-state {
+  color: var(--err);
+  font-weight: 700;
+}
+.abs-row.done {
+  opacity: 0.55;
+  cursor: default;
+}
+.abs-row.done .abs-state {
+  color: var(--ok);
+  font-weight: 700;
+}
+.xp-tab small.abs-count {
+  color: var(--err);
+  font-weight: 700;
+}
+.xp-tab.on small.abs-count {
+  color: #fff;
+}
+.race-count-abs {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--err);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .abs-list {
+    max-height: none;
+  }
+}
