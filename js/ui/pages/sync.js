@@ -65,7 +65,7 @@ export function SyncModal({ onClose }) {
   const stop = async () => {
     const ok = await confirmDialog({
       title: 'Arrêter la synchronisation',
-      message: 'Cet appareil n’échangera plus ses données. Ses données restent sur l’appareil. Pour reprendre, il faudra saisir à nouveau le code de l’unité.',
+      message: 'Les données restent sur cet appareil.',
       confirmLabel: 'Arrêter',
     });
     if (ok) stopSync();
@@ -81,11 +81,6 @@ export function SyncModal({ onClose }) {
       : html`<${Button} onClick=${onClose}>Annuler</${Button}>
           <${Button} variant="primary" icon="check" onClick=${submit} disabled=${busy || !remote}>${busy ? 'Vérification…' : creating ? 'Enregistrer le code et activer' : 'Activer la synchronisation'}</${Button}>`}
   >
-    <p>
-      Les courses, lectures de puces, circuits, barèmes, balises (et leur position sur le plan) et boîtiers contrôlés
-      sont échangés automatiquement entre le PC, les tablettes et l’espace web, dès qu’un appareil a du réseau.
-      Sans réseau, les modifications attendent et partent plus tard.
-    </p>
     ${conf?.on
       ? html`<div class=${'sync-state sync-' + s.status}>
           <${Icon} name=${s.status === 'error' ? 'alert' : s.status === 'offline' ? 'unlink' : 'refresh'} />
@@ -95,11 +90,9 @@ export function SyncModal({ onClose }) {
       : html`
           ${remote &&
           html`<p class="muted small">
-            ${creating
-              ? 'Premier appareil : choisissez le code de l’unité (au moins 10 caractères, comme un mot de passe). Il protège les données en ligne : notez-le, il faudra le saisir sur chaque autre appareil (PC, tablettes, téléphones).'
-              : 'Saisissez le code de l’unité (celui choisi sur le premier appareil).'}
+            ${creating ? 'Premier appareil : choisissez le code de l’unité (10 caractères minimum) et notez-le.' : 'Code choisi sur le premier appareil.'}
           </p>`}
-          <${Field} label="Nom de cet appareil" hint="Ex. : PC du bureau, Tablette 2…">
+          <${Field} label="Nom de cet appareil">
             <input class="input" value=${name} onInput=${(e) => setName(e.target.value)} />
           <//>
           <${Field} label="Code de l’unité">
@@ -114,10 +107,6 @@ export function SyncModal({ onClose }) {
           <//>`}
           ${err && html`<p class="text-err">${err}</p>`}
         `}
-    <p class="muted small">
-      Données hébergées en France (Supabase, Paris). Seule une empreinte du code est gardée en ligne : sans le code,
-      les données ne sont pas lisibles. Si deux appareils modifient le même élément, la modification la plus récente l’emporte.
-    </p>
   <//>`;
 }
 

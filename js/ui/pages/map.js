@@ -313,7 +313,7 @@ export function PlanTab() {
       } else {
         setPlacing(null);
         setSelected(code);
-        toast(`Poste ${code} placé sur la carte. Il sera précisé au GPS lors de son contrôle sur place.`, 'success');
+        toast(`Poste ${code} placé.`, 'success');
       }
       return;
     }
@@ -554,7 +554,7 @@ export function PlanTab() {
     while (list.length > 3000 && zMax > zMin) list = tilesInArea(visibleBounds(), zMin, --zMax);
     const ok = await confirmDialog({
       title: 'Enregistrer la zone pour le hors ligne',
-      message: `${list.length} morceaux de carte (${L.label}, environ ${Math.max(1, Math.round((list.length * (layer === 'plan' ? 35 : 25)) / 1000))} Mo) et le terrain (végétation, eau, chemins, pour les itinéraires) seront enregistrés dans l'appareil, pour la zone affichée et jusqu'au niveau de détail ${zMax}. À faire avec une connexion (Wi-Fi de préférence).`,
+      message: `Carte et terrain de la zone affichée (environ ${Math.max(1, Math.round((list.length * (layer === 'plan' ? 35 : 25)) / 1000))} Mo). Connexion Wi-Fi conseillée.`,
       confirmLabel: 'Enregistrer',
     });
     if (!ok) return;
@@ -658,7 +658,6 @@ export function PlanTab() {
         )}
       </div>
       <${Button} small icon="download" onClick=${saveArea} disabled=${!!dl || !W}>Enregistrer la zone (hors ligne)</${Button}>
-      ${cached != null && html`<span class="muted small">${cached} morceaux de carte gardés dans l'appareil</span>`}
     </div>
 
     ${(route || routing) &&
@@ -677,11 +676,11 @@ export function PlanTab() {
               <div class="muted small">
                 ${route.offline
                   ? html`<b class="text-err">Pas d'itinéraire possible sans réseau vers : ${route.legs.filter((l) => l.none).map((l) => (l.to ? l.to.code : 'départ')).join(', ')}.</b>
-                      Distance à vol d'oiseau indiquée seulement. Avant de partir, enregistrez la zone (bouton « Enregistrer la zone ») avec une connexion.`
+`
                   : route.network
-                    ? route.reason || 'Itinéraire par les routes et chemins.'
-                    : "Trait plein : routes et chemins ; pointillés : à travers champs ou bois. Évite l'eau, les bâtiments, les propriétés bâties (cadastre), les haies, broussailles et escarpements. Non connus : clôtures des champs, cultures, dénivelé."}
-                ${!route.from.gps && ' Départ : centre de la carte (pas de position GPS).'}
+                    ? 'Par les routes et chemins.'
+                    : 'Pointillés : hors chemin.'}
+                ${!route.from.gps && ' Départ : centre de la carte.'}
               </div>
             </div>
             <${Button} small icon="refresh" onClick=${() => computeRef.current()} disabled=${!!routing}>Recalculer</${Button}>`}
@@ -706,14 +705,7 @@ export function PlanTab() {
         html`<label class="check"><input type="checkbox" checked=${back} onChange=${(e) => setBack(e.target.checked)} /><span>Revenir au départ</span></label>
           ${picks.length > 0 && html`<${Button} small variant="ghost" onClick=${() => setPicks([])}>Vider la sélection</${Button}>`}`}
       </div>
-      <p class="muted small">
-        ${multi
-          ? "Touchez les postes à rejoindre (sur la carte ou ci-dessous), dans n'importe quel ordre : CO - P3OPS calcule l'ordre de passage le plus rapide et trace l'itinéraire à pied."
-          : chain
-            ? "Mode placement : touchez la carte pour placer le poste indiqué (les postes pas encore placés s'enchaînent). Pour déplacer un poste déjà placé, touchez-le puis touchez son nouvel emplacement, ou faites-le glisser."
-            : "Touchez un poste : l'itinéraire à pied depuis votre position est tracé. Appui long sur un poste : faites-le glisser pour le déplacer. « Placer / déplacer les postes » : placez-les à la main avant d'aller les contrôler ; sur place, le boîtier posé sur le lecteur, validez sa position GPS (onglet « Réglages des boîtiers »)."}
-        Cercle plein : position GPS ; pointillés : placé à la main.
-      </p>
+      <p class="muted small">${multi ? "Touchez les postes à rejoindre, dans n'importe quel ordre." : chain ? 'Touchez la carte pour placer le poste indiqué.' : 'Appui long sur un poste pour le déplacer.'}</p>
       <div class="picker-grid balise-grid">
         ${balises.map((b) => {
           const on = multi ? picks.includes(b.code) : b.code === selected;

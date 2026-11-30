@@ -79,7 +79,7 @@ export function ChipsPanel() {
   const startClearing = async (number = null) => {
     const ok = await confirmDialog({
       title: number ? `Effacer la puce ${number}` : 'Effacer des puces',
-      message: `Le lecteur passe en mode « Effacement » : ${number ? 'la puce' : 'chaque puce'} insérée sera vidée (poinçons, départ, arrivée). C'est définitif : exportez d'abord les notes de la course si ce n'est pas fait.`,
+      message: `${number ? 'La puce insérée sera vidée' : 'Chaque puce insérée sera vidée'}. C'est définitif.`,
       confirmLabel: 'Passer en effacement',
       danger: true,
     });
@@ -123,11 +123,7 @@ export function ChipsPanel() {
       : null}
     <div class="grid-2 stations-grid">
       <${Card} title="Lire une puce">
-        <ol class="howto">
-          <li><b>Insérez la puce</b> dans le lecteur USB et attendez le bip.</li>
-          <li>Son contenu s'affiche : poinçons, départ, arrivée, effacement.</li>
-        </ol>
-        <p class="muted small">Les puces lues ici ne sont enregistrées dans aucune course.</p>
+        <p class="muted small">Puces lues ici : non enregistrées dans une course.</p>
         ${!st.connected && html`<p class="text-warn small mt">Connectez d'abord le lecteur (en haut de la page).</p>`}
         ${chips.length > 1 &&
         html`<div class="chips-line mt">
@@ -141,8 +137,7 @@ export function ChipsPanel() {
       <//>
 
       <${Card} title="Effacer des puces">
-        <p>Avant une nouvelle course, les puces doivent être vides. Le lecteur passe en mode <b>Effacement</b> : chaque puce insérée est vidée (poinçons, départ, arrivée), puis il revient en mode <b>Lecture</b> quand vous cliquez sur « Terminer l'effacement ».</p>
-        <p class="muted small">C'est définitif : exportez d'abord les notes de la course. Si le lecteur est débranché pendant l'effacement, il est remis en mode Lecture à la prochaine connexion.</p>
+        <p class="muted small">Définitif : exportez d'abord les notes.</p>
         <div class="row-actions">
           ${clearing
             ? html`<${Button} variant="primary" icon="check" onClick=${stopClearing} disabled=${busy}>Terminer l'effacement</${Button}>`

@@ -61,7 +61,6 @@ export function AbsentsModal({ onClose }) {
       <${Button} onClick=${onClose}>Annuler</${Button}>
       <${Button} variant="primary" icon="check" onClick=${validate}>Valider</${Button}>`}
   >
-    <p class="muted small">Touchez le nom des personnels absents ou qui ne prennent pas le départ. Les coches sont gardées d'une section à l'autre ; validez une fois toutes les sections faites.</p>
     <div class="xp-tabs" role="tablist">
       ${keys.map(
         (k) => html`<button type="button" role="tab" class=${'xp-tab' + (k === tab ? ' on' : '')} aria-selected=${k === tab} onClick=${() => setTab(k)}>

@@ -35,7 +35,6 @@ export function CircuitEditorModal({ circuit, onClose, onSaved }) {
     <${Field} label="Nom du circuit"><input class="input" value=${name} onInput=${(e) => setName(e.target.value)} placeholder="Ex. : Circuit 20 balises" /><//>
     <div class="field-label">Balises du circuit · touchez une balise pour l'ajouter ou la retirer</div>
     <${ControlPicker} value=${codes} onChange=${setCodes} />
-    <p class="muted small mt">En course au score, l'ordre n'a pas d'importance. Pour une course en ligne, touchez les balises dans l'ordre de passage.</p>
   <//>`;
 }
 
@@ -53,7 +52,6 @@ function CircuitsTab() {
   };
   return html`
     <div class="settings-head">
-      <p class="muted">Les circuits proposés dans la liste « Balises du circuit » lors de la préparation d'une course.</p>
       <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Nouveau circuit</${Button}>
     </div>
     ${st.circuits.length
@@ -71,7 +69,7 @@ function CircuitsTab() {
             </div>`
           )}
         </div>`
-      : html`<div class="card"><${EmptyState} icon="route" title="Aucun circuit" text="Créez le circuit de vos courses (par exemple les 20 balises du camp) : il sera proposé à chaque nouvelle course.">
+      : html`<div class="card"><${EmptyState} icon="route" title="Aucun circuit" >
           <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Nouveau circuit</${Button}>
         <//></div>`}
     ${editing && html`<${CircuitEditorModal} circuit=${editing === 'new' ? null : editing} onClose=${() => setEditing(null)} />`}
@@ -97,7 +95,6 @@ function BaremesTab() {
   };
   return html`
     <div class="settings-head">
-      <p class="muted">Les barèmes proposés à l'étape « Barème de notation » lors de la préparation d'une course.</p>
       <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Nouveau barème</${Button}>
     </div>
     <div class="bareme-list">

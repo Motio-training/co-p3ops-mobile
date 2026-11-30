@@ -81,6 +81,5 @@ export function EventModal({ initial, title, submitLabel, onSubmit, onClose }) {
         <input class="input" value=${ev.organizer} onInput=${(e) => set('organizer')(e.target.value)} placeholder="Unité ou club organisateur" />
       <//>
     </div>
-    <p class="muted small mt">Le temps de chaque participant est compté à partir du poinçon du boîtier « Départ ».</p>
   <//>`;
 }

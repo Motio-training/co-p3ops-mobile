@@ -187,11 +187,6 @@ function KnownBalises({ onPick }) {
     class="mt"
     actions=${html`<${Button} small icon=${editing ? 'check' : 'edit'} onClick=${() => setEditing(!editing)}>${editing ? 'Terminer' : 'Modifier la liste'}</${Button}>`}
   >
-    <p class="muted small">
-      ${editing
-        ? 'Ajoutez des numéros (ex. : 51 ou 51-55) ou retirez une balise avec ×.'
-        : 'Touchez une balise pour la programmer. Ce sont les balises proposées dans les circuits ; chaque boîtier « poste » lu ou programmé est ajouté ici avec sa batterie.'}
-    </p>
     ${st.balises.length
       ? html`<div class="picker-grid balise-grid">
           ${st.balises.map(
@@ -207,14 +202,13 @@ function KnownBalises({ onPick }) {
       <input class="input input-sm mono" value=${text} placeholder="51 ou 51-55" onInput=${(e) => setText(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add()} />
       <${Button} small icon="plus" onClick=${add} disabled=${!text.trim()}>Ajouter</${Button}>
     </div>`}
-    <p class="muted small mt">Pastille de couleur : batterie du dernier contrôle (vert, orange, rouge ; gris si jamais contrôlée).</p>
   <//>`;
 }
 
 export function StationsPage() {
   const [tab, setTab] = useState('boitiers');
   return html`
-    <${PageHeader} title="Boîtiers et puces" subtitle="Boîtiers : heure, batterie, fonction et numéro de poste. Puces : contenu et effacement.">
+    <${PageHeader} title="Boîtiers et puces">
       ${!location.hash.startsWith('#/e/') && html`<${Button} icon="arrowLeft" onClick=${() => (location.hash = '#/')}>Accueil</${Button}>`}
     <//>
     <${StationPanel} />
@@ -354,20 +348,14 @@ function StationsTab() {
           ]}
         />
         ${remote
-          ? html`<ol class="howto mt">
-              <li><b>Réveillez</b> le boîtier en y insérant une puce (il bipe).</li>
-              <li><b>Posez-le contre le lecteur</b> USB, zones de poinçonnage l'une contre l'autre, sans bouger.</li>
-              <li>Cliquez sur <b>Lire le boîtier</b> : sa batterie et son heure s'affichent.</li>
-              <li>Au besoin, <b>mettez-le à l'heure</b>, ou changez sa fonction ou son numéro puis <b>Valider les réglages</b>.</li>
-            </ol>`
-          : html`<p class="muted small mt">Le lecteur USB doit rester en fonction « Lecture » pour lire les doigts.</p>`}
+          ? html`<p class="muted small mt">Réveillez le boîtier avec une puce, puis posez-le contre le lecteur.</p>`
+          : html`<p class="muted small mt">Le lecteur doit rester en fonction « Lecture ».</p>`}
         <div class="row-actions">
           <${Button} icon="search" onClick=${read} disabled=${!st.connected || busy}>${busy ? 'Communication…' : 'Lire le boîtier'}</${Button}>
         </div>
         ${confirmed &&
         html`<div class="alert alert-ok mt"><${Icon} name="check" /> <span>
           Boîtier n° ${confirmed.serial}${confirmed.from && confirmed.from !== confirmed.to ? html` : <s>${confirmed.from}</s> → ` : ' : '}<b>${confirmed.to}</b>, vérifié par relecture${confirmed.synced ? ', heure réglée' : ''}.
-          Vous pouvez poser le boîtier suivant.
         </span></div>`}
         ${shown &&
         html`<div class="mt">
@@ -379,31 +367,29 @@ function StationsTab() {
 
       <${Card} title=${info ? 'Réglages du boîtier lu' : 'Nouvelle programmation'}>
         ${info && html`<p class="muted small">
-          Réglages actuels : <b>${settingLabel(info.mode, info.code)}</b> · contrôlé ${fmtWhen(info.checkedNow)}${info.prev?.checkedAt ? ` (précédent : ${fmtWhen(info.prev.checkedAt)})` : ''}.
-          Modifiez la fonction ou le numéro, puis validez.
+          Actuellement : <b>${settingLabel(info.mode, info.code)}</b>
         </p>`}
         <${Field} label="Fonction">
           <select class="input" value=${mode} onChange=${(e) => setMode(Number(e.target.value))}>
             ${CONFIG_MODES.map((m) => html`<option value=${m.value}>${m.label}</option>`)}
           </select>
         <//>
-        <${Field} label=${isControlMode(mode) ? 'Numéro de poste' : 'Numéro du boîtier'} hint=${isControlMode(mode) ? 'De 31 à 255 en général (1 à 1023 possible). Il augmente de 1 après chaque programmation.' : 'Numéro libre (ex. : 1 pour le départ, 2 pour l\'arrivée).'} error=${codeText && !codeValid ? 'Entre 1 et 1023' : ''}>
+        <${Field} label=${isControlMode(mode) ? 'Numéro de poste' : 'Numéro du boîtier'} error=${codeText && !codeValid ? 'Entre 1 et 1023' : ''}>
           <input class="input mono" value=${codeText} inputmode="numeric" onInput=${(e) => setCodeText(e.target.value)} />
         <//>
-        <label class="check"><input type="checkbox" checked=${syncTime} onChange=${(e) => setSyncTime(e.target.checked)} /><span>Mettre le boîtier à l'heure de l'ordinateur (recommandé)</span></label>
+        <label class="check"><input type="checkbox" checked=${syncTime} onChange=${(e) => setSyncTime(e.target.checked)} /><span>Mettre à l'heure</span></label>
         ${info &&
         (changed
           ? html`<div class="alert alert-warn mt"><${Icon} name="alert" /> <span>
               Changement : <s>${settingLabel(info.mode, info.code)}</s> → <b>${settingLabel(mode, codeNum)}</b>
               ${contactless(info.mode) && !contactless(mode) ? html`<br />Attention : le poinçonnage sans contact (SIAC) sera désactivé.` : ''}
             </span></div>`
-          : html`<p class="muted small mt">Aucun changement par rapport au boîtier lu.</p>`)}
+          : '')}
         <div class="row-actions">
           ${info
             ? html`<${Button} variant="primary" icon="check" onClick=${program} disabled=${!st.connected || busy || !changed}>Valider les réglages</${Button}>`
             : html`<${Button} variant="primary" icon="settings" onClick=${program} disabled=${!st.connected || busy || !codeValid}>Programmer ${remote ? 'le boîtier' : 'le lecteur'}</${Button}>`}
         </div>
-        <p class="muted small mt">CO - P3OPS écrit la fonction et le numéro${syncTime ? ", règle l'heure" : ''}, puis relit le boîtier pour vérifier. Pour régler seulement l'heure : bouton « Mettre à l'heure », sous l'heure du boîtier.</p>
       <//>
     </div>
 
@@ -436,7 +422,7 @@ function StationsTab() {
                 )}
             </tbody>
           </table></div>`
-        : html`<${EmptyState} icon="battery" title="Aucun boîtier contrôlé" text="Chaque boîtier lu, mis à l'heure ou programmé est enregistré ici avec la date du contrôle, sa batterie et son heure. Cette liste est conservée lors des mises à jour." />`}
+        : html`<${EmptyState} icon="battery" title="Aucun boîtier contrôlé" />`}
     <//>
   `;
 }

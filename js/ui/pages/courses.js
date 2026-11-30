@@ -171,7 +171,7 @@ export function applyLibraryCourse(src, { replace = null } = {}) {
 
 export function CourseLibraryModal({ onClose, replace = null }) {
   return html`<${Modal} title="Reprendre un circuit existant" size="lg" onClose=${onClose}>
-    <p class="muted small">Circuits enregistrés dans le menu « Circuits ». ${replace ? `Les balises du circuit « ${replace.name} » seront remplacées.` : 'Le circuit choisi sera ajouté à cette épreuve.'}</p>
+    ${replace && html`<p class="muted small">Les balises du circuit « ${replace.name} » seront remplacées.</p>`}
     <${CourseLibrary}
       onPick=${(src) => {
         applyLibraryCourse(src, { replace });
@@ -216,7 +216,6 @@ export function CoursesPage() {
   return html`
     <${PageHeader}
       title=${s.event?.mode === 'score' ? 'Balises' : 'Circuits'}
-      subtitle=${s.event?.mode === 'score' ? 'Les balises à poinçonner, dans n\'importe quel ordre.' : 'La séquence de postes de chaque circuit sert à contrôler les puces.'}
     >
       <${Button} icon="list" onClick=${() => setLibrary(true)}>Reprendre un circuit existant</${Button}>
       <${Button} icon="upload" onClick=${importXml}>Importer (IOF XML)</${Button}>
@@ -245,7 +244,6 @@ export function CoursesPage() {
       : html`<div class="card"><${EmptyState}
           icon="route"
           title="Aucun circuit"
-          text="Importez le fichier IOF XML exporté par votre logiciel de traçage (OCAD, Purple Pen, Condes…) ou saisissez les postes à la main."
         >
           <${Button} icon="upload" onClick=${importXml}>Importer (IOF XML)</${Button}>
           <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Nouveau circuit</${Button}>

@@ -1,8 +1,7 @@
 // Synchronisation entre appareils (PC, tablette, espace web) par Internet.
 //
 // Chaque appareil garde ses données (base du PC, mémoire du téléphone / de la tablette) et les échange
-// avec un espace en ligne (Supabase, hébergé en France), protégé par le CODE DE L'UNITÉ : seule son
-// empreinte est gardée en ligne ; sans le code, rien n'est lisible.
+// avec l'espace en ligne de l'unité, protégé par le CODE DE L'UNITÉ.
 //
 // Fonctionnement (toutes les 15 s, et quelques secondes après chaque modification) :
 //  1. recevoir ce qui a changé ailleurs et l'appliquer ici (via l'API locale : l'écran se met à jour) ;
@@ -14,7 +13,7 @@ import { api } from './api.js';
 import { bus } from './bus.js';
 
 const URL_BASE = 'https://mwjfhavvoiafjueecopg.supabase.co/rest/v1/rpc/';
-const PUBLIC_KEY = 'sb_publishable_bSHVvH6jhydexPZ5Q1XxjQ_Rl0ra3rq'; // clé publique (accès limité aux fonctions protégées par le code)
+const PUBLIC_KEY = 'sb_publishable_bSHVvH6jhydexPZ5Q1XxjQ_Rl0ra3rq';
 const CONF_KEY = 'p3ops.sync';
 const STATE_KEY = 'p3ops.sync.etat';
 const DOC_KINDS = ['course', 'class', 'competitor', 'card'];

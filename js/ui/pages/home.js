@@ -48,7 +48,7 @@ function LoadModal({ onClose }) {
   const del = async (item) => {
     const ok = await confirmDialog({
       title: 'Supprimer la course',
-      message: `Supprimer « ${item.event.name} » et toutes ses données ? Une copie de sécurité sera conservée dans le dossier « donnees/corbeille ».`,
+      message: `Supprimer « ${item.event.name} » et toutes ses données ?`,
       confirmLabel: 'Supprimer',
       danger: true,
     });
@@ -90,12 +90,12 @@ function LoadModal({ onClose }) {
     title="Charger une course"
     size="lg"
     onClose=${onClose}
-    footer=${!readonly && html`<span class="muted small">Course enregistrée sur un autre ordinateur ou un téléphone ?</span><span class="spacer"></span>
+    footer=${!readonly && html`<span class="spacer"></span>
       <${Button} icon="upload" onClick=${importFile}>Importer une course (fichier)</${Button}>`}
   >
     ${error && html`<div class="banner banner-error"><${Icon} name="alert" /> ${error}</div>`}
     ${!events && !error && html`<${Spinner} label="Chargement…" />`}
-    ${events && !events.length && html`<${EmptyState} icon="flag" title="Aucune course enregistrée" text="Créez une nouvelle course depuis l'accueil." />`}
+    ${events && !events.length && html`<${EmptyState} icon="flag" title="Aucune course enregistrée" />`}
     ${events?.length > 6 && html`<div class="mb"><${SearchInput} value=${q} onInput=${setQ} placeholder="Nom, lieu, date…" autoFocus /></div>`}
     ${events?.length > 0 &&
     html`<div class="event-list">
@@ -161,23 +161,17 @@ export function HomePage() {
     </header>
 
     <div class="home-main">
-      <${Tile} primary icon="flag" title="Charger une course" text="Reprendre une course préparée ou déjà réalisée" onClick=${() => setLoading(true)} />
-      ${!readonly && html`<${Tile} primary icon="plus" title="Nouvelle course" text="Préparer une course étape par étape" onClick=${() => setCreating(true)} />`}
+      <${Tile} primary icon="flag" title="Charger une course" onClick=${() => setLoading(true)} />
+      ${!readonly && html`<${Tile} primary icon="plus" title="Nouvelle course" onClick=${() => setCreating(true)} />`}
     </div>
     ${!readonly &&
     html`<div class="home-more">
-      <${Tile} icon="route" title="Circuits" text="Créer et modifier les circuits" onClick=${() => go('circuits')} />
-      <${Tile} icon="trophy" title="Barèmes" text="Créer et modifier les barèmes" onClick=${() => go('baremes')} />
-      <${Tile} icon="settings" title="Boîtiers et puces" text="Heure, batterie et numéro des boîtiers · lecture et effacement des puces" onClick=${() => go('boitiers')} />
-      <${Tile} icon="refresh" title="Synchronisation" text=${`PC, tablettes, espace web : ${syncLabel(syncState)}`} onClick=${() => setSyncing(true)} />
+      <${Tile} icon="route" title="Circuits" onClick=${() => go('circuits')} />
+      <${Tile} icon="trophy" title="Barèmes" onClick=${() => go('baremes')} />
+      <${Tile} icon="settings" title="Boîtiers et puces" onClick=${() => go('boitiers')} />
+      <${Tile} icon="refresh" title="Synchronisation" text=${syncLabel(syncState)} onClick=${() => setSyncing(true)} />
     </div>`}
 
-    <p class="home-foot muted">
-      Les données sont enregistrées dans ce téléphone. Après la course, exportez-la (« Charger une course », puis « Plus » et « Exporter ») pour la garder ou l'ouvrir sur le PC.
-      ${store.serverInfo?.network &&
-      store.serverInfo.addresses?.length > 0 &&
-      html`<br />Résultats consultables depuis le réseau local : ${store.serverInfo.addresses.map((a) => html`<code>http://${a}:${store.serverInfo.port}/</code> `)}`}
-    </p>
     ${loading && html`<${LoadModal} onClose=${() => setLoading(false)} />`}
     ${syncing && html`<${SyncModal} onClose=${() => setSyncing(false)} />`}
     ${creating && html`<${EventModal} title="Nouvelle course" submitLabel="Créer la course" onSubmit=${create} onClose=${() => setCreating(false)} />`}

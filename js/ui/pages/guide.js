@@ -197,24 +197,23 @@ export function GuidePage({ sub }) {
   // --- Contenu de chaque étape -----------------------------------------------------------------
   const body = {
     inscriptions: () => html`
-      <p class="wz-lead">Le fichier d'inscription (Excel .xlsx) contient déjà les puces et leur 1re balise. Complétez-le dans Excel ou OpenOffice, puis importez-le : CO - P3OPS vérifie chaque case avant de l'enregistrer.</p>
       ${comps.length === 0
         ? html`<div class="wz-actions-big">
             <button type="button" class="wz-action" onClick=${downloadBlankFile}>
               <span class="wz-action-num">1</span>
               <${Icon} name="download" size=${26} />
               <strong>Télécharger le fichier d'inscription</strong>
-              <span>« ${BLANK_FILE_NAME} » : remplissez Nom, Prénom et Section de chaque personne qui court (laissez vides les puces non utilisées), puis enregistrez.</span>
+              <span>Remplir Nom, Prénom et Section.</span>
             </button>
             <button type="button" class="wz-action primary" onClick=${importFile}>
               <span class="wz-action-num">2</span>
               <${Icon} name="upload" size=${26} />
               <strong>Importer le fichier d'inscription</strong>
-              <span>Le fichier est contrôlé : s'il contient une erreur, CO - P3OPS indique la case à corriger.</span>
+
             </button>
           </div>`
         : html`<${Issue} kind="ok">${blank
-              ? `${nameless.length} puces enregistrées avec leur 1re balise : les noms et sections se saisiront à la lecture des doigts.`
+              ? `${nameless.length} puces enregistrées (sans nom).`
               : `${plural(named.length, 'personnel inscrit', 'personnels inscrits')} dans ${plural(sectionList.length, 'section', 'sections')}${nameless.length ? ` · ${nameless.length} puces sans nom` : ''}.`}<//>
             ${sectionList.length > 0 && html`<div class="chips-line mt">${sectionList.map(([k, n]) => html`<span class="tag">${sectionLabel(k)} <b>${n}</b></span>`)}</div>`}
             <div class="row-actions">
@@ -225,7 +224,6 @@ export function GuidePage({ sub }) {
     `,
 
     circuit: () => html`
-      <p class="wz-lead">Choisissez le circuit de la course dans la liste. Les circuits se créent et se modifient dans le menu « Circuits » de l'accueil.</p>
       <div class="wz-select-row">
         <select class="input input-lg" value=${libCircuit ? libCircuit.id : ''} onChange=${(e) => applyCircuit(lib.circuits.find((c) => c.id === e.target.value))}>
           <option value="" disabled=${!!libCircuit}>${course && !libCircuit ? `Circuit actuel : ${course.controls.length} balises (hors liste)` : '— Choisir un circuit —'}</option>
@@ -250,7 +248,6 @@ export function GuidePage({ sub }) {
     `,
 
     bareme: () => html`
-      <p class="wz-lead">Choisissez le barème de notation. Les barèmes se créent et se modifient dans le menu « Barèmes » de l'accueil.</p>
       <div class="wz-select-row">
         <select class="input input-lg" value=${libBareme ? libBareme.id : ''} onChange=${(e) => applyBareme(lib.baremes.find((b) => b.id === e.target.value))}>
           <option value="" disabled=${!!libBareme}>${ev.scoringConfirmed && !libBareme ? `${ev.scoringName || 'Barème actuel'} (hors liste)` : '— Choisir un barème —'}</option>
@@ -262,7 +259,6 @@ export function GuidePage({ sub }) {
       ${ev.scoringConfirmed && html`<div class="wz-box mt"><${BaremeSummary} event=${ev} /></div>`}
       ${baremeChanged &&
       html`<${Issue} action=${html`<${Button} small variant="primary" onClick=${() => applyBareme(libBareme)}>Mettre à jour</${Button}>`}>Le barème « ${libBareme.name} » a été modifié dans le menu Barèmes depuis qu'il a été choisi pour cette course.<//>`}
-      <p class="muted small mt">Le temps de chaque participant est compté à partir du poinçon du boîtier « Départ ».</p>
     `,
 
     pret: () =>
@@ -275,21 +271,20 @@ export function GuidePage({ sub }) {
             </ul>
             ${started
               ? html`<p class="muted">${blank ? plural(readComps.length, 'doigt lu', 'doigts lus') : `${readCount} / ${expected.length} doigts lus`}${d.unassigned.length ? ` · ${d.unassigned.length} puce(s) à traiter` : ''}.</p>`
-              : html`<p class="muted">Vous pouvez quitter CO - P3OPS et le relancer le jour de la course (« Charger une course »), ou lancer la course maintenant.</p>`}
+              : ''}
             <button type="button" class="btn-start" onClick=${startRace}>
               <${Icon} name="play" size=${26} />
               <span>${started ? 'Reprendre la lecture des doigts' : 'Lancer la course'}</span>
             </button>
           </div>`
-        : html`<p class="wz-lead">Il reste des étapes à terminer avant de lancer la course :</p>
+        : html`<p class="wz-lead">Étapes à terminer :</p>
             ${checks
               .filter((c) => !c.ok)
               .map((c) => html`<${Issue} kind="err" action=${html`<${Button} small onClick=${() => goStep(c.id)}>Y aller</${Button}>`}><b>${c.label}</b> : ${c.detail}<//>`)}`,
 
     controle: () => html`
-      <p class="wz-lead">Après la course : vérifiez les lectures avant d'exporter les notes.</p>
       ${s.cards.size === 0
-        ? html`<${Issue} kind="info">Aucun doigt lu pour l'instant : cette étape se remplit au fur et à mesure des lectures.<//>`
+        ? html`<${Issue} kind="info">Aucun doigt lu.<//>`
         : html`
           <div class="read-progress">
             ${blank
@@ -315,7 +310,6 @@ export function GuidePage({ sub }) {
     `,
 
     export: () => html`
-      <p class="wz-lead">Un fichier Excel avec un onglet par section : nom, prénom, temps, balises validées et manquantes, note /20.</p>
       ${exportGroups.length
         ? html`<div class="export-preview">
             ${exportGroups.map(
@@ -385,7 +379,7 @@ export async function downloadBlankFile() {
     const res = await fetch('/modeles/fichier-inscription-vierge.xlsx');
     if (!res.ok) throw new Error();
     downloadFile(BLANK_FILE_NAME, await res.blob());
-    toast(`« ${BLANK_FILE_NAME} » téléchargé (dossier Téléchargements) : complétez-le dans Excel ou OpenOffice, enregistrez-le en .xlsx puis importez-le.`, 'success');
+    toast(`« ${BLANK_FILE_NAME} » téléchargé.`, 'success');
   } catch {
     toast("Le fichier d'inscription vierge se télécharge depuis la version PC de CO - P3OPS.", 'error');
   }

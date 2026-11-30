@@ -89,7 +89,7 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
   };
 
   const del = async () => {
-    const ok = await confirmDialog({ title: 'Supprimer', message: `Supprimer ${personName(comp)} ? Sa lecture de puce éventuelle restera disponible dans « Puces à traiter ».`, confirmLabel: 'Supprimer', danger: true });
+    const ok = await confirmDialog({ title: 'Supprimer', message: `Supprimer ${personName(comp)} ?`, confirmLabel: 'Supprimer', danger: true });
     if (!ok) return;
     const ops = [delOp('competitor', comp.id)];
     for (const r of store.cards.values()) if (r.competitorId === comp.id) ops.push(putOp('card', { ...r, competitorId: null, archived: false }));
@@ -116,7 +116,7 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
       <${Field} label="Prénom"><input class="input" value=${c.firstName} onInput=${(e) => set('firstName')(e.target.value)} /><//>
       ${score
         ? html`<${Field} label="Section"><input class="input" list="sections" value=${c.section} onInput=${(e) => set('section')(e.target.value)} placeholder="Ex. : 311" /><//>
-            <${Field} label="1re balise imposée" hint="Balise indiquée par la flèche violine">
+            <${Field} label="1re balise imposée">
               <input class="input mono" value=${firstText} inputmode="numeric" onInput=${(e) => setFirstText(e.target.value)} placeholder="Ex. : 48" />
             <//>`
         : html`<${Field} label="Club"><input class="input" list="clubs" value=${c.club} onInput=${(e) => set('club')(e.target.value)} /><//>`}
@@ -160,8 +160,8 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
       ${score && read && html`<${ScoreSummary} res=${res} />`}
       ${read && html`<${SplitsTable} res=${res} compact />`}
       <div class="form-grid mt">
-        <${Field} label="Départ corrigé" hint="Remplace l'heure de départ calculée"><${TimeInput} value=${c.manualStart} onChange=${set('manualStart')} placeholder="—" /><//>
-        <${Field} label="Arrivée corrigée" hint="Ex. : arrivée non poinçonnée"><${TimeInput} value=${c.manualFinish} onChange=${set('manualFinish')} placeholder="—" /><//>
+        <${Field} label="Départ corrigé"><${TimeInput} value=${c.manualStart} onChange=${set('manualStart')} placeholder="—" /><//>
+        <${Field} label="Arrivée corrigée"><${TimeInput} value=${c.manualFinish} onChange=${set('manualFinish')} placeholder="—" /><//>
       </div>
     </details>`}
   <//>`;
@@ -378,7 +378,7 @@ export function CompetitorsPage() {
       <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>${score ? 'Nouveau personnel' : 'Nouveau coureur'}</${Button}>
     <//>
     ${s.competitors.size === 0
-      ? html`<div class="card"><${EmptyState} icon="users" title=${`Aucun ${word[0]} inscrit`} text="Importez le fichier des inscriptions (Excel .xlsx, CSV, export SportSoftware ou IOF XML), ou ajoutez les personnes une par une.">
+      ? html`<div class="card"><${EmptyState} icon="users" title=${`Aucun ${word[0]} inscrit`} >
           <${Button} icon="upload" onClick=${importFile}>Importer un fichier</${Button}>
           <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Ajouter</${Button}>
         <//></div>`
@@ -427,7 +427,7 @@ export function CompetitorsPage() {
             </tbody>
           </table></div>
           ${list.length > limit && html`<div class="pad center"><${Button} onClick=${() => setLimit(limit + PAGE * 4)}>Afficher plus (${list.length - limit} restants)</${Button}></div>`}
-          ${!list.length && html`<${EmptyState} icon="search" title="Aucun résultat" text="Personne ne correspond à cette recherche." />`}
+          ${!list.length && html`<${EmptyState} icon="search" title="Aucun résultat" />`}
         </div>`}
     ${editing && html`<${CompetitorModal} comp=${editing === 'new' ? null : editing} defaults=${classFilter && !classFilter.startsWith('__') && !classFilter.startsWith('sec:') ? { classId: classFilter } : classFilter.startsWith('sec:') ? { section: classFilter.slice(4) } : {}} onClose=${() => setEditing(null)} />`}
     ${importing && html`<${EntriesImportModal} source=${importing} onChange=${setImporting} onClose=${() => setImporting(null)} />`}

@@ -127,7 +127,7 @@ export function ResultsPage({ sub }) {
   const label = score ? 'section' : 'catégorie';
 
   return html`
-    <${PageHeader} title=${score ? 'Résultats et notes' : 'Résultats'} subtitle="Mis à jour en direct à chaque lecture de puce.">
+    <${PageHeader} title=${score ? 'Résultats et notes' : 'Résultats'}>
       ${!score &&
       html`<${Segmented}
         value=${mode}
@@ -154,7 +154,7 @@ export function ResultsPage({ sub }) {
       <${Button} icon="monitor" onClick=${openDisplay} title="Ouvrir l'écran de résultats (à placer sur un téléviseur ou un second écran)">Écran d'affichage</${Button}>
     <//>
     ${!groups.length
-      ? html`<div class="card"><${EmptyState} icon="trophy" title=${`Aucune ${label}`} text="Les résultats apparaîtront ici dès les premières lectures." /></div>`
+      ? html`<div class="card"><${EmptyState} icon="trophy" title=${`Aucune ${label}`} /></div>`
       : html`<div class="results-layout">
           <nav class="class-nav">
             <button type="button" class=${!selected ? 'active' : ''} onClick=${() => go(`e/${s.eventId}/resultats`)}>
@@ -189,11 +189,11 @@ export function ResultsPage({ sub }) {
                     : mode === 'splits'
                       ? html`<${SplitTable} rows=${rows} course=${course} onOpen=${setEditComp} />`
                       : html`<${ResultTable} rows=${rows} onOpen=${setEditComp} />`
-                  : html`<${EmptyState} icon="trophy" title="Pas encore de résultat" text="Personne de ce groupe n'a été lu." />`}
+                  : html`<${EmptyState} icon="trophy" title="Pas encore de résultat" />`}
               </section>`;
             })}
             ${!selected && shown.every((g) => !filterRows(g.rows).length) &&
-            html`<div class="card"><${EmptyState} icon="trophy" title="Pas encore de résultat" text="Les résultats apparaîtront ici dès les premières lectures de puces." /></div>`}
+            html`<div class="card"><${EmptyState} icon="trophy" title="Pas encore de résultat" /></div>`}
           </div>
         </div>`}
     ${editComp && html`<${CompetitorModal} comp=${editComp} onClose=${() => setEditComp(null)} />`}

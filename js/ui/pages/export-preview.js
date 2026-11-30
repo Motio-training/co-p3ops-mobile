@@ -90,7 +90,7 @@ function ExportPreviewModal({ onClose }) {
     size="xl"
     onClose=${close}
     autoFocus=${false}
-    footer=${html`<span class="muted small">${nbUnread ? `${nbUnread} personne${nbUnread > 1 ? 's' : ''} sans lecture de puce : complétez leur remarque si besoin.` : 'Toutes les puces ont été lues.'}</span>
+    footer=${html`<span class="muted small">${nbUnread ? `${nbUnread} sans lecture de puce` : 'Toutes les puces lues'}</span>
       <span class="spacer"></span>
       <${Button} onClick=${close}>Fermer</${Button}>
       <${Button} variant="primary" icon="download" onClick=${download} disabled=${busy || !groups.length}>${busy ? 'Création…' : 'Télécharger le fichier Excel'}</${Button}>`}

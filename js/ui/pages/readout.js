@@ -196,7 +196,7 @@ function RecentReads({ selected, onSelect }) {
   const s = useStore();
   const d = getDerived();
   const reads = [...s.cards.values()].sort((a, b) => b.readAt - a.readAt).slice(0, 40);
-  if (!reads.length) return html`<p class="muted small pad">Les lectures apparaîtront ici.</p>`;
+  if (!reads.length) return html`<p class="muted small pad">Aucune lecture.</p>`;
   return html`<div class="recent">
     ${reads.map((r) => {
       const comp = r.competitorId ? s.competitors.get(r.competitorId) : null;
@@ -233,7 +233,6 @@ export function ReadoutPage() {
   return html`
     <${PageHeader}
       title=${s.event?.mode === 'score' ? 'Lecture des doigts' : 'Lecture des puces'}
-      subtitle=${s.event?.mode === 'score' ? 'Insérez chaque doigt dans le lecteur : la note /20 s\'affiche instantanément.' : 'Insérez les puces dans la station maître : le résultat s\'affiche instantanément.'}
     >
       <${Toggle} checked=${autoPrint} onChange=${setAutoPrint} label="Ticket automatique" title="Imprimer le ticket de temps intermédiaires à chaque lecture" />
       <${Toggle} checked=${sound} onChange=${setSound} label="Son" />

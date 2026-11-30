@@ -108,7 +108,7 @@ export function BaremeEditorModal({ bareme, onClose, onSaved }) {
     }}>Ajouter un seuil</${Button}>
     <div class="form-grid mt">
       <${Field} label="Au-delà du dernier seuil : points perdus par minute"><input class="input" value=${cfg.overtimePerMinute} onInput=${set('overtimePerMinute')} inputmode="numeric" /><//>
-      <${Field} label="Décompte des minutes de dépassement" hint="Ex. : 1 h 00 min 40 s → 0 minute écoulée, 1 minute entamée">
+      <${Field} label="Décompte des minutes de dépassement">
         <select class="input" value=${cfg.overtimeRounding} onChange=${set('overtimeRounding')}>
           <option value="started">Minute entamée (comme SportSoftware)</option>
           <option value="full">Minute écoulée (complète)</option>

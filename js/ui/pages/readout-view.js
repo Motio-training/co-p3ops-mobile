@@ -174,7 +174,7 @@ function NameForm({ comp }) {
     }}
   >
     <${ClubDatalist} />
-    <div class="name-form-head"><${Icon} name="userPlus" size=${18} /> <strong>Qui avait cette puce ?</strong> <span class="muted small">Complétez le nom pour l'export.</span></div>
+    <div class="name-form-head"><${Icon} name="userPlus" size=${18} /> <strong>Qui avait cette puce ?</strong></div>
     <div class="name-form-grid">
       <input class="input" placeholder="Nom" value=${f.lastName} onInput=${set('lastName')} autoFocus />
       <input class="input" placeholder="Prénom" value=${f.firstName} onInput=${set('firstName')} />

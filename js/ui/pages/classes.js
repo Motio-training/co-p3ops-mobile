@@ -31,7 +31,7 @@ function ClassModal({ cls, onClose }) {
     onSubmit=${save}
     footer=${html`<${Button} onClick=${onClose}>Annuler</${Button}><${Button} type="submit" variant="primary" disabled=${!valid}>Enregistrer</${Button}>`}
   >
-    <${Field} label="Nom" error=${duplicate ? 'Une catégorie porte déjà ce nom.' : ''} hint="Ex. : H21, D16, Open jaune…">
+    <${Field} label="Nom" error=${duplicate ? 'Une catégorie porte déjà ce nom.' : ''} >
       <input class="input" value=${name} onInput=${(e) => setName(e.target.value)} />
     <//>
     <${Field} label="Circuit">
@@ -70,7 +70,7 @@ export function ClassesPage() {
   };
 
   return html`
-    <${PageHeader} title="Catégories" subtitle="Chaque catégorie court sur un circuit. Plusieurs catégories peuvent partager le même circuit.">
+    <${PageHeader} title="Catégories">
       ${courses.length > 0 && html`<${Button} icon="route" onClick=${fromCourses}>Une catégorie par circuit</${Button}>`}
       <${Button} icon="plus" variant="primary" onClick=${() => setEditing('new')}>Nouvelle catégorie</${Button}>
     <//>

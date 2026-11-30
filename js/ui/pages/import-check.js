@@ -105,7 +105,6 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
         <div class="check-stat"><b>${check.nameless.length}</b><span>puce${check.nameless.length > 1 ? 's' : ''} sans nom</span></div>
       </div>
       ${check.sections.length > 0 && html`<div class="chips-line mb">${check.sections.map(([k, n]) => html`<span class="tag">${sectionLabel(k)} <b>${n}</b></span>`)}</div>`}
-      ${check.nameless.length > 0 && html`<p class="muted small">Les puces sans nom sont enregistrées avec leur 1re balise : le nom, le prénom et la section se saisissent à la lecture du doigt.</p>`}
       ${existing.length > 0 &&
       html`<div class="issue issue-info"><${Icon} name="info" size=${16} /><span>Ce fichier remplace les ${existing.length} inscriptions actuelles${withRead.length ? ` (les ${withRead.length} personnes dont le doigt a déjà été lu sont conservées)` : ''}.</span></div>`}
       ${check.warnings.map((w) => html`<div class="issue"><${Icon} name="alert" size=${16} /><span>Ligne ${w.line} : ${w.value} — ${w.message}</span></div>`)}
