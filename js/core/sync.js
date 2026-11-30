@@ -20,6 +20,8 @@ const STATE_KEY = 'p3ops.sync.etat';
 const DOC_KINDS = ['course', 'class', 'competitor', 'card'];
 const SETTINGS = { circuits: ['circuit', (x) => x.id], baremes: ['bareme', (x) => x.id], balises: ['balise', (x) => x.code], boitiers: ['boitier', (x) => x.serial] };
 const PERIOD = 15000;
+// Ancien nom provisoire (versions du 30/11/2026 matin) : jamais renvoyé, jamais appliqué
+const PLACEHOLDER = 'Course (synchronisation en cours)';
 
 export const sync = { status: 'off', message: '', lastAt: null, pending: 0, device: null };
 
@@ -182,8 +184,19 @@ async function applyRemote(rows, state) {
     }
     // Épreuves
     const local = new Map((await api.listEvents()).map((e) => [e.event.id, e]));
-    for (const [eid, list] of byEvent) {
-      const evRow = list.filter((r) => r.kind === 'event').pop();
+    state.orphans ||= {};
+    for (let [eid, list] of byEvent) {
+      // éléments reçus plus tôt dont l'épreuve n'était pas encore arrivée
+      if (state.orphans[eid]) {
+        list = [...state.orphans[eid], ...list];
+        delete state.orphans[eid];
+      }
+      let evRow = list.filter((r) => r.kind === 'event').pop();
+      if (evRow && !evRow.deleted && evRow.data?.name === PLACEHOLDER) {
+        // épreuve provisoire d'une ancienne version : on garde l'épreuve locale telle quelle
+        list = list.filter((r) => r !== evRow);
+        evRow = null;
+      }
       if (evRow?.deleted) {
         if (local.has(eid)) await api.deleteEvent(eid);
         for (const r of list) state.hashes[itemKey(eid, r.kind, r.id)] = 'x';
@@ -191,8 +204,12 @@ async function applyRemote(rows, state) {
         continue;
       }
       if (!local.has(eid)) {
-        const event = evRow ? { ...evRow.data, id: eid } : { id: eid, name: 'Course (synchronisation en cours)' };
-        await api.importEvent({ format: 'balise-epreuve', version: 1, event, docs: {} });
+        if (!evRow) {
+          // l'épreuve elle-même n'est pas encore arrivée : ses éléments l'attendent
+          state.orphans[eid] = list;
+          continue;
+        }
+        await api.importEvent({ format: 'balise-epreuve', version: 1, event: { ...evRow.data, id: eid }, docs: {} });
       }
       const ops = [];
       for (const r of list) {
@@ -224,16 +241,20 @@ export function syncNow() {
     state.hashes ||= {};
     emit('syncing');
     try {
-      // 1. Recevoir
-      for (let guard = 0; guard < 100; guard++) {
-        const rows = await rpc('cop3ops_pull', { k: conf.code, since: state.lastSeq, max_rows: 2000 });
+      // 1. Recevoir (toutes les pages, puis appliquer en une fois : une épreuve et ses éléments ensemble)
+      const received = [];
+      let since = state.lastSeq;
+      for (let guard = 0; guard < 200; guard++) {
+        const rows = await rpc('cop3ops_pull', { k: conf.code, since, max_rows: 2000 });
         if (!rows.length) break;
-        const others = rows.filter((r) => r.device !== conf.device);
-        if (others.length) await applyRemote(others, state);
-        state.lastSeq = Math.max(state.lastSeq, ...rows.map((r) => Number(r.seq)));
-        writeJson(STATE_KEY, state);
+        received.push(...rows);
+        since = Math.max(since, ...rows.map((r) => Number(r.seq)));
         if (rows.length < 2000) break;
       }
+      const others = received.filter((r) => r.device !== conf.device);
+      if (others.length) await applyRemote(others, state);
+      state.lastSeq = since;
+      writeJson(STATE_KEY, state);
       // 2. Envoyer ce qui a changé ici
       const items = await localItems(state);
       const now = new Date().toISOString();
@@ -242,6 +263,7 @@ export function syncNow() {
       for (const [k, it] of items) {
         seen.add(k);
         if (it.cached) continue;
+        if (it.kind === 'event' && it.data?.name === PLACEHOLDER) continue;
         const h = hash(it.data);
         if (state.hashes[k] !== h) {
           out.push({ event_id: it.event_id, kind: it.kind, id: it.id, data: it.data, deleted: false, updated_at: now, _h: h, _k: k });
