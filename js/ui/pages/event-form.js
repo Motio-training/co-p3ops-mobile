@@ -7,7 +7,7 @@ export const EVENT_MODES = [
   {
     value: 'score',
     label: 'Course au score',
-    text: "Balises dans n'importe quel ordre, 1re balise imposée, note /20 selon le barème choisi, résultats par section et export Excel.",
+    text: "FG1 (balises dans n'importe quel ordre, 1re balise imposée) ou FG2 (2 boucles imposées puis circuit attribué), note /20 selon le barème, résultats par section et export Excel.",
   },
   {
     value: 'classic',

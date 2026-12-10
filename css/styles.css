@@ -1217,6 +1217,55 @@ select.input {
   margin: 0 2px;
 }
 
+/* Circuit FG2 : boucle imposée (× tours) puis circuits attribués */
+.fg2-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fg2-plan.compact {
+  gap: 6px;
+}
+.fg2-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.fg2-label {
+  min-width: 150px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.fg2-plan.compact .fg2-label {
+  min-width: 0;
+  font-size: 12px;
+}
+.bareme-edit-row.fg2-edit-row {
+  grid-template-columns: auto 150px auto;
+}
+.chip-lap {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.fg2-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.fg2-variant {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fg2-variant > b {
+  min-width: 18px;
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: right;
+  margin-right: 2px;
+}
+
 /* ---------- États vides, chargement ---------- */
 .empty {
   text-align: center;

@@ -2,7 +2,7 @@
 import { getDerived, store } from '../core/store.js';
 import { escapeHtml as e, compareText, formatDate, personName, slug, downloadFile } from '../core/util.js';
 import { fmtBehind, fmtClock, fmtDuration } from '../core/time.js';
-import { STATUS_LABEL, isScoreMode, sectionLabel } from '../domain/results.js';
+import { STATUS_LABEL, fg2FaultText, isScoreMode, sectionLabel } from '../domain/results.js';
 import { toCsv } from './csv.js';
 import { resultListXml } from './iof.js';
 
@@ -162,7 +162,7 @@ export function excelSheets() {
           comp.firstName || '',
           res.status === 'RUN' || res.status === 'DNS' ? null : res.time,
           res.readId ? res.validated : null,
-          res.readId ? res.missing.join(', ') : '',
+          res.readId ? (res.fg2 ? fg2FaultText(res.fg2) : res.missing.join(', ')) : '',
           res.note,
           remarkFor(comp, res),
         ]),
@@ -311,6 +311,7 @@ export function ticketHtml(readId) {
   }
   if (res.missing.length) body += `<div class="warn">${score ? 'Balise' : 'Poste'}${res.missing.length > 1 ? 's' : ''} manquant${score ? 'e' : ''}${res.missing.length > 1 ? 's' : ''} : ${res.missing.join(', ')}</div>`;
   if (score && res.first?.ok === false) body += `<div class="warn">1re balise imposée : ${res.first.expected} (poinçonnée : ${res.first.punched ?? 'aucune'})</div>`;
+  if (res.fg2) body += `<div class="res">Circuit ${res.fg2.circuit ?? '?'} : ${res.fg2.controls.join('-')}${res.fg2.assigned ? '' : ' (déduit des poinçons)'}</div>`;
   if (comp.rented) body += '<div class="warn">Puce prêtée : merci de la rendre</div>';
   body += '<table>';
   for (const sp of res.splits) {

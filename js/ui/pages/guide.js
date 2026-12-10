@@ -5,17 +5,21 @@ import { getDerived, mutate, putOp, updateEvent } from '../../core/store.js';
 import { confirmDialog, toast } from '../../core/bus.js';
 import { compareText, downloadFile, personName, plural } from '../../core/util.js';
 import { scoringFromBareme, sameScoring } from '../../core/settings.js';
-import { sectionKey, sectionLabel } from '../../domain/results.js';
+import { fg2Variant, isFg2Course, sectionKey, sectionLabel } from '../../domain/results.js';
 import { printHtml, resultsHtml } from '../../io/reports.js';
-import { Button, Icon } from '../components.js';
+import { Button, Icon, Modal } from '../components.js';
 import { go, useSettings, useStore } from '../hooks.js';
-import { ControlChips, applyLibraryCourse } from './courses.js';
+import { ControlChips, Fg2Plan, applyLibraryCourse, circuitSummary } from './courses.js';
 import { CompetitorModal, EntriesImportModal, chooseEntriesFile } from './competitors.js';
 import { BaremeEditorModal, BaremeSummary } from './bareme.js';
 import { CircuitEditorModal } from './settings.js';
 import { runExcelExport } from './results.js';
 
-const BLANK_FILE_NAME = "Fichier d'inscription CO.xlsx";
+// Fichiers d'inscription vierges : FG1 (1re balise imposée) et FG2 (circuit attribué, 1 à 5).
+const BLANK_FILES = {
+  fg1: { name: "Fichier d'inscription CO FG1.xlsx", url: '/modeles/fichier-inscription-vierge.xlsx' },
+  fg2: { name: "Fichier d'inscription CO FG2.xlsx", url: '/modeles/fichier-inscription-vierge-fg2.xlsx' },
+};
 
 function Issue({ kind = 'warn', children, action }) {
   return html`<div class=${'issue issue-' + kind}>
@@ -38,8 +42,21 @@ export function preparationChecks(s) {
   const comps = [...s.competitors.values()];
   const named = comps.filter((c) => c.lastName || c.firstName);
   const course = scoreCourse(s);
+  const fg2 = isFg2Course(course);
   const controls = new Set(course?.controls || []);
-  const badFirst = course ? comps.filter((c) => c.firstControl != null && !controls.has(Number(c.firstControl))) : [];
+  // FG1 : la 1re balise de chaque inscription doit être dans le circuit.
+  // FG2 : chaque inscription doit avoir un circuit attribué existant (1 à 5).
+  const badFirst = course && !fg2 ? comps.filter((c) => (c.firstControl != null && !controls.has(Number(c.firstControl))) || (c.firstControl == null && c.circuit != null && c.circuit !== '')) : [];
+  const badCircuit = course && fg2 ? comps.filter((c) => !fg2Variant(course, c.circuit)) : [];
+  const circuitDetail = !course
+    ? 'aucun circuit choisi'
+    : badFirst.length
+      ? badFirst.some((c) => c.firstControl == null)
+        ? "inscriptions sans 1re balise (fichier d'inscription FG2 ?)"
+        : `${plural(badFirst.length, '1re balise hors circuit', '1res balises hors circuit')}`
+      : badCircuit.length
+        ? `${plural(badCircuit.length, 'inscription sans circuit attribué valable', 'inscriptions sans circuit attribué valable')}`
+        : `${course.name || 'Circuit'} · ${fg2 ? circuitSummary(course) : `${course.controls.length} balises`}`;
   return [
     {
       id: 'inscriptions',
@@ -52,9 +69,10 @@ export function preparationChecks(s) {
     {
       id: 'circuit',
       label: 'Balises du circuit',
-      ok: !!course && badFirst.length === 0,
-      detail: !course ? 'aucun circuit choisi' : badFirst.length ? `${plural(badFirst.length, '1re balise hors circuit', '1res balises hors circuit')}` : `${course.name || 'Circuit'} · ${course.controls.length} balises`,
+      ok: !!course && badFirst.length === 0 && badCircuit.length === 0,
+      detail: circuitDetail,
       badFirst,
+      badCircuit,
     },
     { id: 'bareme', label: 'Barème de notation', ok: !!s.event?.scoringConfirmed, detail: s.event?.scoringConfirmed ? s.event.scoringName || 'barème de la course' : 'aucun barème choisi' },
   ];
@@ -78,6 +96,7 @@ export function GuidePage({ sub }) {
   const [circuitEdit, setCircuitEdit] = useState(null);
   const [baremeEdit, setBaremeEdit] = useState(null);
   const [editComp, setEditComp] = useState(null);
+  const [blankChoice, setBlankChoice] = useState(false);
 
   const comps = [...s.competitors.values()];
   const named = comps.filter((c) => c.lastName || c.firstName);
@@ -116,7 +135,8 @@ export function GuidePage({ sub }) {
   const noSection = readComps.filter((c) => (c.lastName || c.firstName) && !sectionKey(c));
   const dnf = readComps.filter((c) => res(c).status === 'DNF');
   const otherIssues = readComps.filter((c) => res(c).status === 'MP');
-  const anomalies = d.unassigned.length + readNameless.length + noSection.length + dnf.length + otherIssues.length;
+  const noCircuit = readComps.filter((c) => res(c).status !== 'MP' && res(c).fg2 && !res(c).fg2.assigned);
+  const anomalies = d.unassigned.length + readNameless.length + noSection.length + dnf.length + otherIssues.length + noCircuit.length;
   const started = s.cards.size > 0 || !!ev.startedAt;
 
   const done = {
@@ -164,8 +184,10 @@ export function GuidePage({ sub }) {
     ? lib.circuits.find((c) => c.id === course.libraryId) || (!course.libraryId ? lib.circuits.find((c) => sameControls(c.controls, course.controls)) : null) || null
     : null;
   const circuitChanged = libCircuit && course.libraryId === libCircuit.id && !sameControls(libCircuit.controls, course.controls);
+  // Choisir un circuit choisit aussi son barème : FG1 → « Barème CM1 », FG2 → « Barème FG2 ».
   const applyCircuit = (c) => {
-    if (c) applyLibraryCourse(c, { replace: course });
+    if (!c) return;
+    applyLibraryCourse(c, { replace: course }); // (choisit aussi le barème du circuit)
   };
   const libBareme = !ev.scoringConfirmed
     ? null
@@ -173,11 +195,11 @@ export function GuidePage({ sub }) {
       ? lib.baremes.find((b) => b.id === ev.scoringId) || null
       : lib.baremes.find((b) => sameScoring(scoringFromBareme(b), ev.scoring)) || null;
   const baremeChanged = libBareme && ev.scoringId === libBareme.id && !sameScoring(scoringFromBareme(libBareme), ev.scoring);
-  const applyBareme = (b) => {
+  function applyBareme(b) {
     if (!b) return;
     updateEvent({ scoringId: b.id, scoringName: b.name, scoring: scoringFromBareme(b), scoringConfirmed: true });
     toast(`Barème « ${b.name} » appliqué à la course.`, 'success');
-  };
+  }
 
   const markAbsent = async () => {
     const ok = await confirmDialog({
@@ -192,14 +214,17 @@ export function GuidePage({ sub }) {
 
   const exportGroups = d.groups.map((g) => ({ g, rows: g.rows.filter((r) => r.comp.lastName || r.comp.firstName || r.res.readId) })).filter((x) => x.rows.length);
   const badFirst = check('circuit').badFirst || [];
-  const badFirstCodes = [...new Set(badFirst.map((c) => Number(c.firstControl)))].sort((a, b) => a - b);
+  const badFirstCodes = [...new Set(badFirst.filter((c) => c.firstControl != null).map((c) => Number(c.firstControl)))].sort((a, b) => a - b);
+  const badCircuit = check('circuit').badCircuit || [];
+  const badCircuitValues = [...new Set(badCircuit.map((c) => (c.circuit == null || c.circuit === '' ? 'vide' : String(c.circuit))))];
+  const fg2 = isFg2Course(course);
 
   // --- Contenu de chaque étape -----------------------------------------------------------------
   const body = {
     inscriptions: () => html`
       ${comps.length === 0
         ? html`<div class="wz-actions-big">
-            <button type="button" class="wz-action" onClick=${downloadBlankFile}>
+            <button type="button" class="wz-action" onClick=${() => setBlankChoice(true)}>
               <span class="wz-action-num">1</span>
               <${Icon} name="download" size=${26} />
               <strong>Télécharger le fichier d'inscription</strong>
@@ -219,7 +244,7 @@ export function GuidePage({ sub }) {
             <div class="row-actions">
               <${Button} icon="users" onClick=${() => go(`e/${s.eventId}/coureurs`)}>Voir la liste</${Button}>
               <${Button} icon="upload" onClick=${importFile}>Importer un nouveau fichier</${Button}>
-              <${Button} icon="download" variant="ghost" onClick=${downloadBlankFile}>Télécharger le fichier vierge</${Button}>
+              <${Button} icon="download" variant="ghost" onClick=${() => setBlankChoice(true)}>Télécharger le fichier vierge</${Button}>
             </div>`}
     `,
 
@@ -227,23 +252,39 @@ export function GuidePage({ sub }) {
       <div class="wz-select-row">
         <select class="input input-lg" value=${libCircuit ? libCircuit.id : ''} onChange=${(e) => applyCircuit(lib.circuits.find((c) => c.id === e.target.value))}>
           <option value="" disabled=${!!libCircuit}>${course && !libCircuit ? `Circuit actuel : ${course.controls.length} balises (hors liste)` : '— Choisir un circuit —'}</option>
-          ${lib.circuits.map((c) => html`<option value=${c.id}>${c.name} (${c.controls.length} balises)</option>`)}
+          ${lib.circuits.map((c) => html`<option value=${c.id}>${c.name} (${circuitSummary(c)})</option>`)}
         </select>
         <${Button} icon="plus" onClick=${() => setCircuitEdit('new')}>Nouveau circuit</${Button}>
         ${libCircuit && html`<${Button} icon="edit" onClick=${() => setCircuitEdit(libCircuit)}>Modifier</${Button}>`}
       </div>
       ${!lib.circuits.length && lib.loaded && html`<${Issue} kind="info">Aucun circuit enregistré pour l'instant : cliquez sur « Nouveau circuit ».<//>`}
       ${course &&
-      html`<div class="wz-box mt">
-        <div class="field-label">${plural(course.controls.length, 'balise', 'balises')} à poinçonner, dans n'importe quel ordre</div>
-        <${ControlChips} controls=${course.controls} />
-      </div>`}
+      (fg2
+        ? html`<div class="wz-box mt">
+            <div class="field-label">Circuit FG2 : la boucle ${(course.loop || []).join(' → ')} à faire ${course.laps || 1} fois dans l'ordre, puis les 3 balises du circuit attribué à chacun, dans n'importe quel ordre. Les autres balises ne comptent pas.</div>
+            <${Fg2Plan} circuit=${course} />
+          </div>`
+        : html`<div class="wz-box mt">
+            <div class="field-label">${plural(course.controls.length, 'balise', 'balises')} à poinçonner, dans n'importe quel ordre</div>
+            <${ControlChips} controls=${course.controls} />
+          </div>`)}
       ${circuitChanged &&
       html`<${Issue} action=${html`<${Button} small variant="primary" onClick=${() => applyCircuit(libCircuit)}>Mettre à jour</${Button}>`}>Le circuit « ${libCircuit.name} » a été modifié dans le menu Circuits depuis qu'il a été choisi pour cette course.<//>`}
       ${badFirst.length > 0 &&
+      (badFirstCodes.length
+        ? html`<${Issue} kind="err">
+            ${plural(badFirst.length, 'inscription a', 'inscriptions ont')} une 1re balise qui n'est pas dans ce circuit (${badFirstCodes.join(', ')}).
+            Choisissez le bon circuit, ou corrigez le fichier d'inscription et réimportez-le (étape 1).
+          <//>`
+        : html`<${Issue} kind="err">
+            Les inscriptions n'ont pas de 1re balise : le fichier importé est un fichier d'inscription FG2.
+            Choisissez un circuit FG2, ou importez un fichier d'inscription FG1 (étape 1).
+          <//>`)}
+      ${badCircuit.length > 0 &&
       html`<${Issue} kind="err">
-        ${plural(badFirst.length, 'inscription a', 'inscriptions ont')} une 1re balise qui n'est pas dans ce circuit (${badFirstCodes.join(', ')}).
-        Choisissez le bon circuit, ou corrigez le fichier d'inscription et réimportez-le (étape 1).
+        ${plural(badCircuit.length, "inscription n'a", "inscriptions n'ont")} pas de circuit attribué valable (${badCircuitValues.join(', ')})
+        ${badCircuit.some((c) => c.firstControl != null) ? " : le fichier importé est un fichier d'inscription FG1" : ''}.
+        Choisissez le bon circuit, ou importez un fichier d'inscription FG2 avec la colonne « Circuit » (1 à ${(course?.variants || []).length || 5}) à l'étape 1.
       <//>`}
     `,
 
@@ -298,6 +339,7 @@ export function GuidePage({ sub }) {
           ${noSection.map((c) => html`<${Issue} action=${html`<${Button} small onClick=${() => setEditComp(c)}>Compléter</${Button}>`}>${personName(c)} : section inconnue<//>`)}
           ${dnf.map((c) => html`<${Issue} action=${html`<${Button} small onClick=${() => setEditComp(c)}>Corriger</${Button}>`}>${personName(c)} : arrivée non poinçonnée (pas de note)<//>`)}
           ${otherIssues.map((c) => html`<${Issue} action=${html`<${Button} small onClick=${() => setEditComp(c)}>Corriger</${Button}>`}>${personName(c)} : ${res(c).warnings.join(', ') || 'à vérifier'}<//>`)}
+          ${noCircuit.map((c) => html`<${Issue} action=${html`<${Button} small onClick=${() => setEditComp(c)}>Compléter</${Button}>`}>${personName(c) || `Puce ${c.card}`} : ${res(c).warnings.find((w) => w.startsWith('Circuit')) || 'circuit non attribué'}<//>`)}
           ${notRead.length > 0 &&
           html`<${Issue} kind="info" action=${html`<${Button} small onClick=${markAbsent}>Marquer absents</${Button}>`}>
             ${plural(notRead.length, 'personne non lue', 'personnes non lues')} : ${notRead.slice(0, 6).map(personName).join(', ')}${notRead.length > 6 ? '…' : ''}
@@ -331,7 +373,7 @@ export function GuidePage({ sub }) {
   };
 
   const nextHint = !canNext && next
-    ? { inscriptions: "Importez le fichier d'inscription pour continuer.", circuit: badFirst.length ? 'Corrigez les 1res balises hors circuit pour continuer.' : 'Choisissez un circuit pour continuer.', bareme: 'Choisissez un barème pour continuer.', pret: started ? '' : 'Lancez la course : les étapes suivantes servent après la course.' }[current]
+    ? { inscriptions: "Importez le fichier d'inscription pour continuer.", circuit: badFirst.length ? 'Corrigez les 1res balises hors circuit pour continuer.' : badCircuit.length ? 'Corrigez les circuits attribués pour continuer.' : 'Choisissez un circuit pour continuer.', bareme: 'Choisissez un barème pour continuer.', pret: started ? '' : 'Lancez la course : les étapes suivantes servent après la course.' }[current]
     : '';
 
   return html`
@@ -370,16 +412,40 @@ export function GuidePage({ sub }) {
     ${circuitEdit && html`<${CircuitEditorModal} circuit=${circuitEdit === 'new' ? null : circuitEdit} onClose=${() => setCircuitEdit(null)} onSaved=${applyCircuit} />`}
     ${baremeEdit && html`<${BaremeEditorModal} bareme=${baremeEdit === 'new' ? null : baremeEdit} onClose=${() => setBaremeEdit(null)} onSaved=${applyBareme} />`}
     ${editComp && html`<${CompetitorModal} comp=${editComp} onClose=${() => setEditComp(null)} />`}
+    ${blankChoice && html`<${BlankFileChoice} onClose=${() => setBlankChoice(false)} />`}
   `;
 }
 
-// Fichier d'inscription vierge : puces et 1res balises remplies, noms et sections à compléter.
-export async function downloadBlankFile() {
+/** Choix du fichier d'inscription vierge à télécharger : FG1 ou FG2 (circuits et notation différents). */
+export function BlankFileChoice({ onClose }) {
+  const pick = async (kind) => {
+    onClose();
+    await downloadBlankFile(kind);
+  };
+  return html`<${Modal} title="Quel fichier d'inscription ?" onClose=${onClose}>
+    <div class="wz-actions-big">
+      <button type="button" class="wz-action" onClick=${() => pick('fg1')}>
+        <${Icon} name="download" size=${26} />
+        <strong>CO FG1</strong>
+        <span>Une 1re balise imposée par puce (barème CM1).</span>
+      </button>
+      <button type="button" class="wz-action" onClick=${() => pick('fg2')}>
+        <${Icon} name="download" size=${26} />
+        <strong>CO FG2</strong>
+        <span>Un circuit attribué (1 à 5) par puce : 2 boucles 110-117-101 puis 3 balises (barème FG2).</span>
+      </button>
+    </div>
+  <//>`;
+}
+
+// Fichier d'inscription vierge : puces et 1res balises (FG1) ou circuits (FG2) remplis, noms et sections à compléter.
+export async function downloadBlankFile(kind = 'fg1') {
+  const file = BLANK_FILES[kind] || BLANK_FILES.fg1;
   try {
-    const res = await fetch('/modeles/fichier-inscription-vierge.xlsx');
+    const res = await fetch(file.url);
     if (!res.ok) throw new Error();
-    downloadFile(BLANK_FILE_NAME, await res.blob());
-    toast(`« ${BLANK_FILE_NAME} » téléchargé.`, 'success');
+    downloadFile(file.name, await res.blob());
+    toast(`« ${file.name} » téléchargé.`, 'success');
   } catch {
     toast("Le fichier d'inscription vierge se télécharge depuis la version PC de CO - P3OPS.", 'error');
   }

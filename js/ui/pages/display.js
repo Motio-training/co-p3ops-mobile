@@ -167,6 +167,8 @@ function Banner({ item, index, count, onPrev, onNext }) {
   // 1re balise : celle poinçonnée en premier par le coureur, en vert si c'est la balise imposée, en rouge sinon
   const first = res.first || {};
   const firstClass = first.ok === true ? 'last-good' : first.ok === false ? 'last-bad' : '';
+  // FG2 : pas de 1re balise imposée, mais un circuit attribué (vert si les 2 boucles sont complètes)
+  const fg2 = res.fg2;
   return frame(html`
     <div class="last-who">
       <span class="last-label">${label}</span>
@@ -178,11 +180,17 @@ function Banner({ item, index, count, onPrev, onNext }) {
       <span>Postes manquants</span>
       ${res.missing.length ? html`<b class="last-missing">${res.missing.map((c) => html`<span class="d-chip">${c}</span>`)}</b>` : html`<b class="last-none">aucun</b>`}
     </div>
-    <div class="last-fact">
-      <span>Première balise</span>
-      <b class=${firstClass}>${first.punched ?? '—'}</b>
-      ${first.ok === false && first.expected != null && html`<small class="last-expected">imposée : ${first.expected}</small>`}
-    </div>
+    ${fg2
+      ? html`<div class="last-fact">
+          <span>Circuit</span>
+          <b class=${fg2.loopMissing.length ? 'last-bad' : 'last-good'}>${fg2.circuit ?? '—'}</b>
+          <small class="last-expected">${fg2.loopMissing.length ? 'boucles incomplètes' : `${fg2.laps} boucles OK`}</small>
+        </div>`
+      : html`<div class="last-fact">
+          <span>Première balise</span>
+          <b class=${firstClass}>${first.punched ?? '—'}</b>
+          ${first.ok === false && first.expected != null && html`<small class="last-expected">imposée : ${first.expected}</small>`}
+        </div>`}
     <div class="last-fact"><span>Temps</span><b class="mono">${res.time != null ? fmtDuration(res.time) : '—'}</b></div>
     <div class=${'last-note' + (ok ? '' : ' bad')}>${ok ? html`${res.note}<small>/20</small>` : html`<span class="last-status">${STATUS_LABEL[res.status]}</span>`}</div>
   `);

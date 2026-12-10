@@ -1,7 +1,7 @@
 // Résultats par catégorie (ou par section), temps intermédiaires, impressions et exports.
 import { html, useState } from '../../lib.js';
 import { getDerived, store } from '../../core/store.js';
-import { isScoreMode } from '../../domain/results.js';
+import { fg2CourseOf, isScoreMode } from '../../domain/results.js';
 import { openExportPreview } from './export-preview.js';
 import { toast } from '../../core/bus.js';
 import { personName } from '../../core/util.js';
@@ -52,8 +52,9 @@ function ResultTable({ rows, onOpen }) {
 }
 
 function ScoreTable({ rows, onOpen }) {
+  const fg2 = !!fg2CourseOf(store);
   return html`<div class="table-wrap"><table class="table results-table score-cards">
-    <thead><tr><th class="num w-pl">Pl.</th><th>Nom</th><th class="num">Temps</th><th class="num">Balises</th><th class="num">1re balise</th><th class="num">Note /20</th><th></th></tr></thead>
+    <thead><tr><th class="num w-pl">Pl.</th><th>Nom</th><th class="num">Temps</th><th class="num">Balises</th><th class="num">${fg2 ? 'Circuit' : '1re balise'}</th><th class="num">Note /20</th><th></th></tr></thead>
     <tbody>
       ${rows.map(({ comp, res, place }) => {
         const named = comp.lastName || comp.firstName;
@@ -62,7 +63,9 @@ function ScoreTable({ rows, onOpen }) {
           <td class="sc-name">${named ? html`<strong>${personName(comp)}</strong>` : html`<span class="text-warn">${personName(comp)}</span>`}</td>
           <td class="num mono sc-time">${res.status === 'RUN' ? '' : fmtDuration(res.time)}</td>
           <td class="num sc-bal" data-l="Balises">${res.validated != null ? html`<span class=${res.missing.length ? 'text-err' : ''}>${res.validated}/${res.totalControls}</span>` : ''}</td>
-          <td class="num sc-first" data-l="1re">${res.first?.expected != null ? html`<span class=${res.first.ok ? 'text-ok' : 'text-err'}>${res.first.ok ? '✓' : '✗'} ${res.first.expected}</span>` : ''}</td>
+          ${fg2
+            ? html`<td class="num sc-first" data-l="Circuit">${res.fg2?.circuit ? html`<span class=${res.fg2.assigned ? '' : 'text-warn'} title=${res.fg2.controls.join('-')}>${res.fg2.circuit}</span>` : comp.circuit ?? ''}</td>`
+            : html`<td class="num sc-first" data-l="1re">${res.first?.expected != null ? html`<span class=${res.first.ok ? 'text-ok' : 'text-err'}>${res.first.ok ? '✓' : '✗'} ${res.first.expected}</span>` : ''}</td>`}
           <td class="num sc-note"><strong class="note">${res.note ?? ''}</strong>${res.note != null ? html`<small class="sc-on20">/20</small>` : ''}</td>
           <td class="w-status sc-status">${(res.status !== 'OK' || comp.nc) && html`<${StatusPill} status=${res.status} nc=${comp.nc} />`}</td>
         </tr>`;

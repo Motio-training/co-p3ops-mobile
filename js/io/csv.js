@@ -127,6 +127,14 @@ export const ENTRY_FIELDS = [
     exact: ['1re balise', '1ere balise', 'premiere balise', 'balise imposee', 'premier poste', '1er poste', 'poste de depart', 'balise de depart'],
     contains: ['balise'],
   },
+  {
+    // Course FG2 : circuit attribué (1 à 5, ou ses balises « 34-43-45 »)
+    key: 'circuit',
+    label: 'Circuit attribué (FG2)',
+    scoreOnly: true,
+    exact: ['circuit', 'n° circuit', 'no circuit', 'numero circuit', 'circuit attribue', 'parcours'],
+    contains: ['circuit'],
+  },
 ];
 
 export function entryFields(score) {
@@ -193,6 +201,7 @@ export function rowToEntry(row, map) {
   const cardDigits = get('card').replace(/\D/g, '');
   const start = parseClock(get('startTime'));
   const first = get('firstControl').replace(/\D/g, '');
+  const circuit = get('circuit');
   return {
     lastName: get('lastName'),
     firstName: get('firstName'),
@@ -205,5 +214,6 @@ export function rowToEntry(row, map) {
     rented: TRUTHY.has(norm(get('rented'))),
     section: get('section'),
     firstControl: first ? Number(first) : null,
+    circuit: !circuit ? null : /^\d+$/.test(circuit) ? Number(circuit) : circuit,
   };
 }

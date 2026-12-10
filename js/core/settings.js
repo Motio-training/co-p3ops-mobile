@@ -4,7 +4,7 @@
 import { api } from './api.js';
 import { bus } from './bus.js';
 import { norm, uid } from './util.js';
-import { DEFAULT_SCORING } from '../domain/scoring.js';
+import { DEFAULT_SCORING, FG2_SCORING } from '../domain/scoring.js';
 import { isControlMode } from '../sportident/constants.js';
 
 export const settings = { loaded: false, error: null, circuits: [], baremes: [], balises: [], boitiers: [] };
@@ -21,6 +21,73 @@ bus.on('sync-settings', () => loadSettings(true));
 /** Barème CM1 « Course d'Orientation Militaire », proposé par défaut. */
 export function defaultBareme() {
   return { id: 'cm1', name: 'Barème CM1', ...structuredCopy(DEFAULT_SCORING) };
+}
+
+/** Barème FG2, proposé avec le circuit FG2. */
+export function fg2Bareme() {
+  return { id: 'fg2', name: 'Barème FG2', ...structuredCopy(FG2_SCORING) };
+}
+
+/**
+ * Circuit FG2 : boucle 110 → 117 → 101 à faire 2 fois dans l'ordre, puis les 3 balises du circuit
+ * attribué (1 à 5), dans n'importe quel ordre.
+ */
+export function fg2Circuit() {
+  const loop = [110, 117, 101];
+  const variants = [
+    [34, 43, 45],
+    [33, 47, 44],
+    [32, 39, 41],
+    [40, 37, 36],
+    [42, 48, 38],
+  ];
+  return { id: 'fg2', name: 'CO FG2', kind: 'fg2', loop, laps: 2, variants, controls: circuitControls({ kind: 'fg2', loop, variants }) };
+}
+
+/** Toutes les balises d'un circuit (FG2 : boucle puis balises des circuits attribués, sans doublon). */
+export function circuitControls(c) {
+  if (c?.kind !== 'fg2') return [...(c?.controls || [])];
+  const out = [];
+  for (const code of [...(c.loop || []), ...(c.variants || []).flat()]) if (!out.includes(Number(code))) out.push(Number(code));
+  return out;
+}
+
+export const isFg2Circuit = (c) => c?.kind === 'fg2';
+
+/**
+ * Barème associé à un circuit : celui choisi pour le circuit, sinon « Barème FG2 » pour un circuit FG2
+ * et « Barème CM1 » pour un circuit FG1.
+ */
+export function baremeForCircuit(c, baremes = settings.baremes) {
+  if (c?.baremeId) {
+    const b = baremes.find((x) => x.id === c.baremeId);
+    if (b) return b;
+  }
+  const fg2 = isFg2Circuit(c);
+  return (
+    baremes.find((b) => b.id === (fg2 ? 'fg2' : 'cm1')) ||
+    baremes.find((b) => (fg2 ? /fg\s*2/i : /cm\s*1/i).test(b.name)) ||
+    (fg2 ? null : baremes.find((b) => !/fg\s*2/i.test(b.name))) ||
+    null
+  );
+}
+
+// Éléments fournis une seule fois par appareil : supprimés ensuite, ils ne reviennent pas.
+const SEED_KEY = 'balise.seed';
+function seeded(name) {
+  try {
+    return (JSON.parse(localStorage.getItem(SEED_KEY) || '[]') || []).includes(name);
+  } catch {
+    return false;
+  }
+}
+function markSeeded(name) {
+  try {
+    const list = JSON.parse(localStorage.getItem(SEED_KEY) || '[]') || [];
+    if (!list.includes(name)) localStorage.setItem(SEED_KEY, JSON.stringify([...list, name]));
+  } catch {
+    /* stockage indisponible : sans importance */
+  }
 }
 
 function structuredCopy(v) {
@@ -54,6 +121,20 @@ export function loadSettings(force = false) {
         baremes = [defaultBareme()];
         await api.putSetting('baremes', baremes);
       }
+      // Circuit et barème FG2 : ajoutés une fois (ils restent supprimables).
+      let fg2Seeded = false;
+      if (!seeded('fg2')) {
+        fg2Seeded = true;
+        if (!circuits.some((c) => c.id === 'fg2' || isFg2Circuit(c))) {
+          circuits = [...circuits, fg2Circuit()];
+          await api.putSetting('circuits', circuits);
+        }
+        if (!baremes.some((b) => b.id === 'fg2')) {
+          baremes = [...baremes, fg2Bareme()];
+          await api.putSetting('baremes', baremes);
+        }
+        markSeeded('fg2');
+      }
       let balises = data.balises;
       if (!Array.isArray(balises)) {
         // Premier lancement : les balises des circuits connus et les boîtiers déjà contrôlés sur ce poste.
@@ -80,6 +161,7 @@ export function loadSettings(force = false) {
         await api.putSetting('boitiers', boitiers).catch(() => {});
       }
       Object.assign(settings, { loaded: true, error: null, circuits, baremes, balises, boitiers });
+      if (fg2Seeded) await addBalises(fg2Circuit().controls).catch(() => {});
     } catch (e) {
       settings.error = e.message;
       loading = null;
@@ -237,5 +319,17 @@ export function sameScoring(a, b) {
 
 function normalizeScoring(cfg) {
   const c = { ...DEFAULT_SCORING, ...(cfg || {}) };
-  return [c.steps.map(([m, n]) => [Number(m), Number(n)]), +c.overtimePerMinute, c.overtimeRounding, +c.firstPenalty, +c.missingPenalty, +c.minNote, +c.maxNote];
+  return [
+    c.steps.map(([m, n]) => [Number(m), Number(n)]),
+    !!c.inclusive,
+    c.overtimeMode || 'perMinute',
+    +c.overtimePerMinute,
+    c.overtimeRounding,
+    +(c.overtimeNote || 0),
+    +c.firstPenalty,
+    +c.missingPenalty,
+    (c.penaltyScale || []).map(Number),
+    +c.minNote,
+    +c.maxNote,
+  ];
 }

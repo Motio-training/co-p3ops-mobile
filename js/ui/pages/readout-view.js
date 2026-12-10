@@ -4,7 +4,7 @@ import { confirmDialog } from '../../core/bus.js';
 import { delOp, getDerived, mutate, put, store } from '../../core/store.js';
 import { norm, ordinal, personName } from '../../core/util.js';
 import { fmtBehind, fmtClock, fmtDuration } from '../../core/time.js';
-import { cardTimes, isScoreMode, sectionLabel, suggestCourses } from '../../domain/results.js';
+import { cardTimes, fg2CourseOf, fg2FaultText, isScoreMode, sectionLabel, suggestCourses } from '../../domain/results.js';
 import { CARD_LABELS } from '../../sportident/constants.js';
 import { archiveRead, assignRead, courseFromRead, createCompetitorFromRead } from '../../core/readout.js';
 import { printTicket } from '../../io/reports.js';
@@ -62,6 +62,13 @@ export function ScoreSummary({ res }) {
       <span>Balises validées</span>
       <strong class=${res.missing.length ? 'text-err' : 'text-ok'}>${res.validated ?? 0} / ${res.totalControls}</strong>
     </div>
+    ${res.fg2 &&
+    html`<div class="score-line">
+      <span>Circuit ${res.fg2.circuit ?? '?'} : <b class="mono">${res.fg2.controls.join('-')}</b>${res.fg2.assigned ? '' : ' (déduit des poinçons)'}</span>
+      <strong class=${res.fg2.loopMissing.length ? 'text-err' : 'text-ok'}>${res.fg2.loopMissing.length ? `boucles incomplètes` : `${res.fg2.laps} boucles complètes`}</strong>
+    </div>`}
+    ${res.fg2?.faults > 0 &&
+    html`<div class="score-line"><span>Balises fautives</span><span class="text-err small">${fg2FaultText(res.fg2)}</span></div>`}
     ${res.first?.expected != null &&
     html`<div class="score-line">
       <span>1re balise imposée : <b class="mono">${res.first.expected}</b></span>
@@ -118,7 +125,7 @@ function AssignSearch({ read, onDone }) {
       ${list.map((c) => {
         const has = d.readsByComp.get(c.id);
         return html`<button type="button" class="assign-item" key=${c.id} onClick=${() => pick(c)}>
-          <span><strong>${personName(c)}</strong><small>${[store.classes.get(c.classId)?.name, c.section ? sectionLabel(c.section) : c.club, c.firstControl != null && `1re balise ${c.firstControl}`].filter(Boolean).join(' · ')}</small></span>
+          <span><strong>${personName(c)}</strong><small>${[store.classes.get(c.classId)?.name, c.section ? sectionLabel(c.section) : c.club, c.firstControl != null && `1re balise ${c.firstControl}`, c.circuit != null && c.circuit !== '' && `circuit ${c.circuit}`].filter(Boolean).join(' · ')}</small></span>
           <span class="assign-tags">
             ${c.card ? html`<span class="mono small">${c.card}</span>` : html`<${Badge} kind="muted">sans puce<//>`}
             ${has && has.id !== read.id && html`<${Badge} kind="warn">déjà lu<//>`}
@@ -186,6 +193,8 @@ function NameForm({ comp }) {
 
 function ReferenceCourseButton({ read }) {
   const courses = [...store.courses.values()];
+  // Circuit FG2 (boucles + circuits attribués) : il se définit dans le menu Circuits, pas avec une puce.
+  if (fg2CourseOf(store)) return null;
   const n = new Set(read.punches.map((p) => p.code)).size;
   const create = async () => {
     const target = courses.length === 1 ? courses[0] : null;
@@ -216,7 +225,7 @@ function UnknownRead({ read }) {
     text = `Cette puce appartient à ${personName(owners[0])}, qui a déjà une lecture${prev ? ` (à ${new Date(prev.readAt).toLocaleTimeString('fr-FR')})` : ''}. Puce prêtée ou seconde course ?`;
   } else if (owners.length > 1) {
     title = 'Puce partagée';
-    text = `Plusieurs lignes ont la puce ${read.number} : ${owners.map((o) => `${personName(o)}${o.firstControl != null ? ` (1re balise ${o.firstControl})` : ''}`).join(', ')}. Choisissez la bonne.`;
+    text = `Plusieurs lignes ont la puce ${read.number} : ${owners.map((o) => `${personName(o)}${o.firstControl != null ? ` (1re balise ${o.firstControl})` : o.circuit != null ? ` (circuit ${o.circuit})` : ''}`).join(', ')}. Choisissez la bonne.`;
   }
   return html`<div class="read-card read-unknown">
     <div class="read-meta">Puce <b class="mono">${read.number}</b> · ${CARD_LABELS[read.type] || read.type} · lue à ${new Date(read.readAt).toLocaleTimeString('fr-FR')}</div>
@@ -269,9 +278,14 @@ export function ReadDetail({ readId }) {
   const ranked = row?.ranked || 0;
   const st = res.status;
   const named = comp.lastName || comp.firstName;
-  const tone = st !== 'OK' ? st.toLowerCase() : score && (res.missing.length || res.first?.ok === false) ? 'mp' : 'ok';
+  const tone = st !== 'OK' ? st.toLowerCase() : score && (res.missing.length || res.first?.ok === false || (res.fg2 && !res.fg2.assigned)) ? 'mp' : 'ok';
+  const fg2 = fg2CourseOf(store);
   const sub = score
-    ? [comp.section ? sectionLabel(comp.section) : 'Section inconnue', comp.firstControl != null && `1re balise imposée ${comp.firstControl}`].filter(Boolean)
+    ? [
+        comp.section ? sectionLabel(comp.section) : 'Section inconnue',
+        !fg2 && comp.firstControl != null && `1re balise imposée ${comp.firstControl}`,
+        fg2 && (res.fg2?.circuit ? `circuit ${res.fg2.circuit} (${res.fg2.controls.join('-')})${res.fg2.assigned ? '' : ' déduit'}` : comp.circuit != null ? `circuit ${comp.circuit}` : 'circuit non attribué'),
+      ].filter(Boolean)
     : [cls?.name || 'Sans catégorie', comp.club, store.courses.get(cls?.courseId)?.name && `circuit ${store.courses.get(cls.courseId).name}`].filter(Boolean);
 
   return html`<div class=${'read-card read-' + tone}>

@@ -29,11 +29,13 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
       ops.push(putOp('class', { id: classId, name: 'Course', courseId, interval: 120, drawMode: 'random' }));
     }
     // Les lignes déjà connues (même puce, même 1re balise) sont mises à jour : leurs lectures restent associées.
-    const byKey = new Map(existing.map((c) => [`${c.card}|${c.firstControl}`, c]));
+    // (FG2 : même puce, même circuit attribué)
+    const keyOf = (x) => (x.firstControl == null && x.circuit != null ? `${x.card}|c${x.circuit}` : `${x.card}|${x.firstControl}`);
+    const byKey = new Map(existing.map((c) => [keyOf(c), c]));
     const kept = new Set();
     const now = Date.now();
     for (const e of check.entries) {
-      const prev = byKey.get(`${e.card}|${e.firstControl}`);
+      const prev = byKey.get(keyOf(e));
       if (prev) kept.add(prev.id);
       ops.push(
         putOp('competitor', {
@@ -45,6 +47,7 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
           firstName: e.firstName,
           section: e.section,
           firstControl: e.firstControl,
+          circuit: e.circuit ?? null,
           card: e.card,
           importLine: e.line, // ordre du fichier d'inscription (liste des puces sans nom)
           createdAt: prev?.createdAt || now,
@@ -103,6 +106,7 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
         <div class="check-stat"><b>${check.named.length}</b><span>personnel${check.named.length > 1 ? 's' : ''} inscrit${check.named.length > 1 ? 's' : ''}</span></div>
         <div class="check-stat"><b>${check.sections.length}</b><span>section${check.sections.length > 1 ? 's' : ''}</span></div>
         <div class="check-stat"><b>${check.nameless.length}</b><span>puce${check.nameless.length > 1 ? 's' : ''} sans nom</span></div>
+        <div class="check-stat"><b>${check.kind === 'fg2' ? 'FG2' : 'FG1'}</b><span>${check.kind === 'fg2' ? 'circuit attribué' : '1re balise imposée'}</span></div>
       </div>
       ${check.sections.length > 0 && html`<div class="chips-line mb">${check.sections.map(([k, n]) => html`<span class="tag">${sectionLabel(k)} <b>${n}</b></span>`)}</div>`}
       ${existing.length > 0 &&
@@ -110,10 +114,10 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
       ${check.warnings.map((w) => html`<div class="issue"><${Icon} name="alert" size=${16} /><span>Ligne ${w.line} : ${w.value} — ${w.message}</span></div>`)}
       ${check.named.length > 0 &&
       html`<div class="table-wrap bordered preview mt"><table class="table table-tight">
-        <thead><tr><th class="num">Ligne</th><th>Nom</th><th>Prénom</th><th>Section</th><th class="num">1re balise</th><th class="num">Puce</th></tr></thead>
+        <thead><tr><th class="num">Ligne</th><th>Nom</th><th>Prénom</th><th>Section</th><th class="num">${check.kind === 'fg2' ? 'Circuit' : '1re balise'}</th><th class="num">Puce</th></tr></thead>
         <tbody>
           ${check.named.slice(0, 8).map(
-            (e) => html`<tr><td class="num mono muted">${e.line}</td><td>${e.lastName}</td><td>${e.firstName}</td><td>${e.section}</td><td class="num mono">${e.firstControl}</td><td class="num mono">${e.card}</td></tr>`
+            (e) => html`<tr><td class="num mono muted">${e.line}</td><td>${e.lastName}</td><td>${e.firstName}</td><td>${e.section}</td><td class="num mono">${check.kind === 'fg2' ? e.circuit : e.firstControl}</td><td class="num mono">${e.card}</td></tr>`
           )}
         </tbody>
       </table></div>

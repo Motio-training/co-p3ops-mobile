@@ -7,6 +7,7 @@ import { personName, uid } from './util.js';
 import { playSound } from './sound.js';
 import { getPref } from './prefs.js';
 import { printTicket } from '../io/reports.js';
+import { fg2Sequence, fg2Variant, isFg2Course, matchFg2 } from '../domain/results.js';
 
 export const readout = { lastId: null, reading: null };
 
@@ -113,6 +114,18 @@ export function handleCard(card, source = 'station') {
       const first = read.punches.find((p) => codes.has(p.code))?.code ?? read.punches[0]?.code;
       const byFirst = free.filter((o) => o.firstControl != null && Number(o.firstControl) === first);
       if (byFirst.length === 1) free = byFirst;
+      // FG2 : on départage par le circuit attribué le mieux réalisé (le moins de balises fautives).
+      const fg2 = [...store.courses.values()].find(isFg2Course);
+      if (fg2 && free.length > 1) {
+        const seq = fg2Sequence(fg2);
+        const scored = free.map((o) => {
+          const v = fg2Variant(fg2, o.circuit);
+          return { o, faults: v ? matchFg2(read.punches, seq, v.controls, fg2.loop?.length).faults : Infinity };
+        });
+        const best = Math.min(...scored.map((x) => x.faults));
+        const winners = scored.filter((x) => x.faults === best);
+        if (best < Infinity && winners.length === 1) free = [winners[0].o];
+      }
     }
     if (free.length === 1) target = free[0];
     else read.note = 'ambiguous';

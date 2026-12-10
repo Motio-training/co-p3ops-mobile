@@ -86,6 +86,117 @@ export function matchScore(punches, controls) {
   return { valid, extra, missing, total: set.size };
 }
 
+// --- Circuit FG2 -----------------------------------------------------------------------------
+// Une boucle imposée (ex. 110, 117, 101) à parcourir `laps` fois dans l'ordre, puis, sans interruption,
+// les balises du circuit attribué au coureur (variants[n - 1]), dans n'importe quel ordre.
+// Les autres poinçons ne comptent pas (ni bonus, ni pénalité).
+
+export const isFg2Course = (course) => course?.kind === 'fg2';
+
+/** Circuit FG2 de l'épreuve ouverte (ou null : épreuve FG1 ou classique). */
+export function fg2CourseOf(s) {
+  if (!isScoreMode(s?.event)) return null;
+  return [...(s.courses?.values() || [])].find(isFg2Course) || null;
+}
+
+/** Libellé du circuit attribué : « Circuit 3 (32-39-41) ». */
+export function fg2CircuitLabel(course, value) {
+  const v = fg2Variant(course, value);
+  if (!v) return value != null && value !== '' ? `Circuit ${value} (inconnu)` : 'Circuit non attribué';
+  return `Circuit ${v.n} (${v.controls.join('-')})`;
+}
+
+/** Séquence imposée complète : la boucle répétée `laps` fois. */
+export function fg2Sequence(course) {
+  const loop = (course?.loop || []).map(Number);
+  const laps = Math.max(1, Number(course?.laps) || 1);
+  return Array.from({ length: laps }, () => loop).flat();
+}
+
+const sortedKey = (codes) => [...codes].map(Number).sort((a, b) => a - b).join(',');
+
+/**
+ * Circuit attribué : numéro (1, 2…) ou liste de balises (« 34-43-45 »).
+ * Renvoie { n, controls } ou null si la valeur ne correspond à aucun circuit.
+ */
+export function fg2Variant(course, value) {
+  const variants = course?.variants || [];
+  const txt = String(value ?? '').trim();
+  if (!txt) return null;
+  if (/^\d+$/.test(txt) && Number(txt) <= 99) {
+    const n = Number(txt);
+    return n >= 1 && n <= variants.length ? { n, controls: variants[n - 1].map(Number) } : null;
+  }
+  const key = sortedKey(txt.split(/\D+/).filter(Boolean));
+  const i = variants.findIndex((v) => sortedKey(v) === key);
+  return i >= 0 ? { n: i + 1, controls: variants[i].map(Number) } : null;
+}
+
+/**
+ * Contrôle FG2 d'une puce. On cherche le meilleur découpage des poinçons : d'abord la séquence imposée
+ * (dans l'ordre, des poinçons peuvent manquer), puis les balises du circuit (dans n'importe quel ordre).
+ * Une balise du circuit poinçonnée avant la fin des boucles ne compte pas.
+ * Renvoie { faults, loopFound: [index|-1], circuitFound: [index|-1], loopMissing: [{code, lap}],
+ *           circuitMissing: [code], early: [code], valid: [punch], extra: [punch] }.
+ */
+export function matchFg2(punches, seq, circuit, loopSize = seq.length) {
+  const codes = punches.map((p) => p.code);
+  const m = seq.length;
+  const n = codes.length;
+  // dp[i][j] : plus longue sous-suite commune entre seq[0..i) et codes[0..j)
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) dp[i][j] = seq[i - 1] === codes[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  }
+  const circuitAfter = (k) => {
+    const rest = new Set(codes.slice(k));
+    return circuit.filter((c) => rest.has(c)).length;
+  };
+  let best = 0;
+  let bestFaults = Infinity;
+  for (let k = 0; k <= n; k++) {
+    const f = m - dp[m][k] + (circuit.length - circuitAfter(k));
+    if (f < bestFaults) {
+      bestFaults = f;
+      best = k;
+    }
+  }
+  // Poinçons retenus pour la séquence imposée (dans les poinçons [0, best)). À nombre égal, ce sont les
+  // dernières balises de la séquence qui sont déclarées manquantes : une boucle faite une seule fois
+  // laisse manquer la 2e boucle, pas la 1re.
+  const loopFound = new Array(m).fill(-1);
+  for (let i = m, j = best; i > 0 && j > 0; ) {
+    if (dp[i - 1][j] === dp[i][j]) i--;
+    else if (seq[i - 1] === codes[j - 1] && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      loopFound[i - 1] = j - 1;
+      i--;
+      j--;
+    } else j--;
+  }
+  const circuitFound = circuit.map((c) => codes.indexOf(c, best));
+  const used = new Set([...loopFound, ...circuitFound].filter((j) => j >= 0));
+  const lapSize = Math.max(1, loopSize || m);
+  return {
+    faults: bestFaults,
+    loopFound,
+    circuitFound,
+    loopMissing: loopFound.map((j, i) => (j < 0 ? { code: seq[i], lap: Math.floor(i / lapSize) + 1 } : null)).filter(Boolean),
+    circuitMissing: circuit.filter((_, i) => circuitFound[i] < 0),
+    early: circuit.filter((c, i) => circuitFound[i] < 0 && codes.slice(0, best).includes(c)),
+    valid: [...used].sort((a, b) => a - b).map((j) => punches[j]),
+    extra: punches.filter((_, j) => !used.has(j)),
+  };
+}
+
+/** Détail lisible des balises fautives FG2 : « 101 (2e boucle), 45 ». */
+export function fg2FaultText(f) {
+  const lap = (n) => (n === 1 ? '1re' : `${n}e`);
+  return [
+    ...f.loopMissing.map((x) => (f.laps > 1 ? `${x.code} (${lap(x.lap)} boucle)` : String(x.code))),
+    ...f.circuitMissing.map((c) => (f.early.includes(c) ? `${c} (avant la fin des boucles)` : String(c))),
+  ].join(', ');
+}
+
 /** Résultat d'un coureur. */
 export function evaluate(comp, read, course, event) {
   const zero = event?.zeroTime ?? 0;
@@ -102,8 +213,13 @@ export function evaluate(comp, read, course, event) {
     warnings: [],
     readId: read?.id ?? null,
     validated: null,
-    totalControls: course?.controls?.length ? new Set(course.controls).size : 0,
+    totalControls: isFg2Course(course)
+      ? fg2Sequence(course).length + (fg2Variant(course, comp.circuit)?.controls.length ?? course.variants?.[0]?.length ?? 0)
+      : course?.controls?.length
+        ? new Set(course.controls).size
+        : 0,
     first: null,
+    fg2: null,
     score: null,
     note: null,
   };
@@ -126,7 +242,58 @@ export function evaluate(comp, read, course, event) {
   if (card && course) {
     const punches = card.punches.map((p) => ({ code: p.code, time: unwrap(p.time) }));
     let prev = start;
-    if (score) {
+    const fg2 = score && isFg2Course(course);
+    if (fg2) {
+      const seq = fg2Sequence(course);
+      const assigned = fg2Variant(course, comp.circuit);
+      let v = assigned;
+      let m = null;
+      if (v) m = matchFg2(punches, seq, v.controls, course.loop?.length);
+      else {
+        // Circuit non attribué (ou inconnu) : on retient celui qui correspond le mieux aux poinçons.
+        (course.variants || []).forEach((controls, i) => {
+          const t = matchFg2(punches, seq, controls.map(Number), course.loop?.length);
+          if (!m || t.faults < m.faults) {
+            m = t;
+            v = { n: i + 1, controls: controls.map(Number) };
+          }
+        });
+        if (!m) {
+          v = { n: null, controls: [] };
+          m = matchFg2(punches, seq, [], course.loop?.length);
+        }
+        r.warnings.push(
+          comp.circuit != null && comp.circuit !== ''
+            ? `Circuit « ${comp.circuit} » inconnu${v.n ? ` : circuit ${v.n} déduit des poinçons` : ''}`
+            : `Circuit non attribué${v.n ? ` : circuit ${v.n} déduit des poinçons` : ''}`
+        );
+      }
+      m.valid.forEach((p, i) => {
+        r.splits.push({
+          n: i + 1,
+          code: p.code,
+          time: p.time,
+          cumul: p.time != null && start != null ? p.time - start : null,
+          leg: p.time != null && prev != null ? p.time - prev : null,
+        });
+        if (p.time != null && (prev == null || p.time >= prev)) prev = p.time;
+      });
+      r.missing = [...m.loopMissing.map((x) => x.code), ...m.circuitMissing];
+      r.extra = m.extra;
+      r.totalControls = seq.length + v.controls.length;
+      r.validated = r.totalControls - m.faults;
+      r.fg2 = {
+        circuit: v.n,
+        assigned: !!assigned,
+        controls: v.controls,
+        sequence: seq,
+        laps: Math.max(1, Number(course.laps) || 1),
+        faults: m.faults,
+        loopMissing: m.loopMissing,
+        circuitMissing: m.circuitMissing,
+        early: m.early,
+      };
+    } else if (score) {
       const m = matchScore(punches, course.controls || []);
       m.valid.forEach((p, i) => {
         r.splits.push({
@@ -170,8 +337,8 @@ export function evaluate(comp, read, course, event) {
     r.extra = card.punches;
   }
 
-  // 1re balise imposée (course au score)
-  if (score && card) {
+  // 1re balise imposée (course au score FG1)
+  if (score && card && !r.fg2 && !isFg2Course(course)) {
     const expected = comp.firstControl != null && comp.firstControl !== '' ? Number(comp.firstControl) : null;
     const punched = r.splits[0]?.code ?? null;
     r.first = { expected, punched, ok: expected == null ? null : punched === expected };
@@ -201,7 +368,9 @@ export function evaluate(comp, read, course, event) {
   }
 
   if (score && r.status === 'OK') {
-    r.score = computeNote({ time: r.time, missing: r.missing.length, firstOk: r.first?.ok ?? null }, scoringOf(event));
+    r.score = r.fg2
+      ? computeNote({ time: r.time, missing: r.fg2.faults, missingLabel: (n) => `${n} balise${n > 1 ? 's' : ''} fautive${n > 1 ? 's' : ''}` }, scoringOf(event))
+      : computeNote({ time: r.time, missing: r.missing.length, firstOk: r.first?.ok ?? null }, scoringOf(event));
     r.note = r.score?.note ?? null;
   }
   if (comp.manualStart != null || comp.manualFinish != null) r.warnings.push('Heure corrigée manuellement');

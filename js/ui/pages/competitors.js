@@ -9,12 +9,12 @@ import { parseEntries } from '../../io/iof.js';
 import { looksLikeZip, readXlsx } from '../../io/xlsx-read.js';
 import { exportCompetitorsCsv } from '../../io/reports.js';
 import { unassignRead } from '../../core/readout.js';
-import { isScoreMode, sectionLabel } from '../../domain/results.js';
+import { fg2CourseOf, fg2Variant, isScoreMode, sectionLabel } from '../../domain/results.js';
 import { Badge, Button, EmptyState, Field, Icon, Menu, Modal, PageHeader, SearchInput, StatusPill, TimeInput } from '../components.js';
 import { useStore } from '../hooks.js';
 import { sortedClasses } from './classes.js';
 import { SplitsTable, ScoreSummary } from './readout-view.js';
-import { downloadBlankFile } from './guide.js';
+import { BlankFileChoice } from './guide.js';
 import { ScoreImportModal } from './import-check.js';
 
 const hasName = (c) => !!(c.lastName || c.firstName);
@@ -25,6 +25,7 @@ export const EMPTY_COMPETITOR = {
   club: '',
   section: '',
   firstControl: null,
+  circuit: null,
   classId: '',
   card: null,
   bib: '',
@@ -53,6 +54,7 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
   const [c, setC] = useState({ ...EMPTY_COMPETITOR, classId: sortedClasses()[0]?.id || '', ...defaults, ...(comp || {}) });
   const [cardText, setCardText] = useState(c.card ? String(c.card) : '');
   const [firstText, setFirstText] = useState(c.firstControl != null ? String(c.firstControl) : '');
+  const fg2 = fg2CourseOf(store);
   const set = (k) => (v) => setC((x) => ({ ...x, [k]: v }));
   const d = getDerived();
   const read = comp ? d.readsByComp.get(comp.id) : null;
@@ -72,6 +74,7 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
       id: comp?.id || uid(),
       card: cardNum,
       firstControl: first ? Number(first) : null,
+      circuit: c.circuit == null || c.circuit === '' ? null : /^\d+$/.test(String(c.circuit)) ? Number(c.circuit) : c.circuit,
       lastName: c.lastName.trim(),
       firstName: c.firstName.trim(),
       club: c.club.trim(),
@@ -116,9 +119,16 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
       <${Field} label="Prénom"><input class="input" value=${c.firstName} onInput=${(e) => set('firstName')(e.target.value)} /><//>
       ${score
         ? html`<${Field} label="Section"><input class="input" list="sections" value=${c.section} onInput=${(e) => set('section')(e.target.value)} placeholder="Ex. : 311" /><//>
-            <${Field} label="1re balise imposée">
-              <input class="input mono" value=${firstText} inputmode="numeric" onInput=${(e) => setFirstText(e.target.value)} placeholder="Ex. : 48" />
-            <//>`
+            ${fg2
+              ? html`<${Field} label="Circuit attribué (FG2)">
+                  <select class="input" value=${fg2Variant(fg2, c.circuit)?.n ?? ''} onChange=${(e) => set('circuit')(e.target.value ? Number(e.target.value) : null)}>
+                    <option value="">— Non attribué —</option>
+                    ${(fg2.variants || []).map((v, i) => html`<option value=${i + 1}>Circuit ${i + 1} · ${v.join('-')}</option>`)}
+                  </select>
+                <//>`
+              : html`<${Field} label="1re balise imposée">
+                  <input class="input mono" value=${firstText} inputmode="numeric" onInput=${(e) => setFirstText(e.target.value)} placeholder="Ex. : 48" />
+                <//>`}`
         : html`<${Field} label="Club"><input class="input" list="clubs" value=${c.club} onInput=${(e) => set('club')(e.target.value)} /><//>`}
       <${Field} label="Catégorie">
         <select class="input" value=${c.classId} onChange=${(e) => set('classId')(e.target.value)}>
@@ -330,6 +340,8 @@ export function CompetitorsPage() {
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(null);
   const [limit, setLimit] = useState(PAGE);
+  const [blankChoice, setBlankChoice] = useState(false);
+  const fg2 = fg2CourseOf(s);
   const classes = sortedClasses();
   const sections = score ? uniqueSorted([...s.competitors.values()].map((c) => c.section)) : [];
   const word = score ? ['personnel', 'personnels'] : ['coureur', 'coureurs'];
@@ -371,7 +383,7 @@ export function CompetitorsPage() {
         label="Importer / exporter"
         items=${[
           { label: 'Importer un fichier (Excel .xlsx, CSV, IOF XML)', icon: 'upload', onClick: importFile },
-          score && { label: "Télécharger le Fichier d'inscription CO (vierge)", icon: 'download', onClick: downloadBlankFile },
+          score && { label: "Télécharger le Fichier d'inscription CO (vierge, FG1 ou FG2)", icon: 'download', onClick: () => setBlankChoice(true) },
           { label: 'Exporter la liste (CSV)', icon: 'download', onClick: exportCompetitorsCsv },
         ]}
       />
@@ -397,7 +409,7 @@ export function CompetitorsPage() {
             <span class="muted small">${namedCount} ${score ? 'personnel' : 'inscrit'}${namedCount > 1 ? 's' : ''} affiché${namedCount > 1 ? 's' : ''}${list.length > namedCount ? ` · ${list.length - namedCount} puce${list.length - namedCount > 1 ? 's' : ''} sans nom` : ''}</span>
           </div>
           <div class="table-wrap"><table class="table table-cards">
-            <thead><tr><th>Nom</th>${score ? html`<th>Section</th><th class="num">1re balise</th>` : html`<th>Club</th><th>Catégorie</th>`}<th class="num">Puce</th><th class="num">Départ</th><th>Résultat</th></tr></thead>
+            <thead><tr><th>Nom</th>${score ? html`<th>Section</th><th class="num">${fg2 ? 'Circuit' : '1re balise'}</th>` : html`<th>Club</th><th>Catégorie</th>`}<th class="num">Puce</th><th class="num">Départ</th><th>Résultat</th></tr></thead>
             <tbody>
               ${list.slice(0, limit).map((c, i, shown) => {
                 const res = d.results.get(c.id);
@@ -413,7 +425,9 @@ export function CompetitorsPage() {
                 return html`${sep}<tr key=${c.id} class=${'clickable' + (named ? '' : ' row-free')} onClick=${() => setEditing(c)}>
                   <td class="tc-main">${named ? html`<strong>${personName(c)}</strong>` : html`<span class="free-chip"><${Icon} name="userPlus" size=${15} /> Inscrire sur cette puce</span>`}</td>
                   ${score
-                    ? html`<td>${c.section ? sectionLabel(c.section) : html`<span class="muted">—</span>`}</td><td class="num mono" data-l="1re balise">${c.firstControl ?? ''}</td>`
+                    ? html`<td>${c.section ? sectionLabel(c.section) : html`<span class="muted">—</span>`}</td>${fg2
+                        ? html`<td class="num mono" data-l="Circuit" title=${fg2Variant(fg2, c.circuit)?.controls.join('-') || ''}>${c.circuit ?? html`<span class="text-warn">—</span>`}</td>`
+                        : html`<td class="num mono" data-l="1re balise">${c.firstControl ?? ''}</td>`}`
                     : html`<td>${c.club}</td><td>${cls ? cls.name : html`<span class="text-warn">—</span>`}</td>`}
                   <td class="num mono" data-l="Puce">${c.card || html`<span class="text-warn">—</span>`}${c.rented ? html` <${Badge} kind="info" title="Puce prêtée">L<//>` : ''}</td>
                   <td class=${'num mono' + (score ? ' tc-hide-m' : '')} data-l="Départ">${fmtClock(c.startTime)}</td>
@@ -431,5 +445,6 @@ export function CompetitorsPage() {
         </div>`}
     ${editing && html`<${CompetitorModal} comp=${editing === 'new' ? null : editing} defaults=${classFilter && !classFilter.startsWith('__') && !classFilter.startsWith('sec:') ? { classId: classFilter } : classFilter.startsWith('sec:') ? { section: classFilter.slice(4) } : {}} onClose=${() => setEditing(null)} />`}
     ${importing && html`<${EntriesImportModal} source=${importing} onChange=${setImporting} onClose=${() => setImporting(null)} />`}
+    ${blankChoice && html`<${BlankFileChoice} onClose=${() => setBlankChoice(false)} />`}
   `;
 }

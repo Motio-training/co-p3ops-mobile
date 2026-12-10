@@ -1,7 +1,8 @@
 // Circuits : séquence des postes, longueur, dénivelé. Import IOF XML (OCAD, Purple Pen, Condes…).
 import { html, useState } from '../../lib.js';
 import { confirmDialog, toast } from '../../core/bus.js';
-import { delOp, mutate, put, putOp, store } from '../../core/store.js';
+import { delOp, mutate, put, putOp, store, updateEvent } from '../../core/store.js';
+import { baremeForCircuit, scoringFromBareme } from '../../core/settings.js';
 import { compareText, norm, pickFile, readFileText, uid } from '../../core/util.js';
 import { parseCourseData } from '../../io/iof.js';
 import { Button, EmptyState, Field, IconButton, Modal, PageHeader } from '../components.js';
@@ -30,6 +31,39 @@ export function ControlChips({ controls, max = 0 }) {
     ${max && controls.length > max ? html`<span class="chip chip-more">+${controls.length - max}</span>` : ''}
     <span class="chip chip-finish">A</span>
   </div>`;
+}
+
+/** Circuit FG2 : boucle imposée (× nombre de tours) puis les circuits attribués, au choix. */
+export function Fg2Plan({ circuit, compact = false }) {
+  const laps = Math.max(1, Number(circuit.laps) || 1);
+  const seq = Array.from({ length: laps }, () => circuit.loop || []).flat();
+  const variants = circuit.variants || [];
+  return html`<div class=${'fg2-plan' + (compact ? ' compact' : '')}>
+    <div class="fg2-row">
+      <span class="fg2-label">Boucle × ${laps}${compact ? '' : ' (ordre imposé)'}</span>
+      <div class="chips">
+        <span class="chip chip-start">D</span>
+        ${seq.map((c, i) => html`<span class=${'chip' + (i >= (circuit.loop || []).length ? ' chip-lap' : '')} key=${i}>${c}</span>`)}
+      </div>
+    </div>
+    <div class="fg2-row">
+      <span class="fg2-label">Puis ${compact ? '' : 'les balises du '}circuit attribué${compact ? '' : ' (ordre libre)'}</span>
+      <div class="fg2-variants">
+        ${variants.map(
+          (v, i) => html`<span class="fg2-variant" key=${i}><b>${i + 1}</b>${v.map((c) => html`<span class="chip">${c}</span>`)}</span>`
+        )}
+      </div>
+    </div>
+  </div>`;
+}
+
+/** Résumé court d'un circuit (nombre de balises / structure FG2). */
+export function circuitSummary(c) {
+  if (c?.kind === 'fg2') {
+    const laps = Math.max(1, Number(c.laps) || 1);
+    return `FG2 · boucle ${(c.loop || []).join('-')} × ${laps} + ${(c.variants || []).length} circuits`;
+  }
+  return `${c?.controls?.length || 0} balises`;
 }
 
 const km = (m) => (m ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : '—');
@@ -137,8 +171,8 @@ export function CourseLibrary({ onPick, emptyText = "Aucun circuit enregistré :
     ${st.circuits.map(
       (c) => html`<div class="library-item" key=${c.id}>
         <div class="library-info">
-          <strong>${c.name} · ${c.controls.length} balises</strong>
-          <${ControlChips} controls=${c.controls} max=${14} />
+          <strong>${c.name} · ${circuitSummary(c)}</strong>
+          ${c.kind === 'fg2' ? html`<${Fg2Plan} circuit=${c} compact />` : html`<${ControlChips} controls=${c.controls} max=${14} />`}
         </div>
         <${Button} small variant="primary" icon="check" onClick=${() => onPick(c)}>Utiliser</${Button}>
       </div>`
@@ -151,7 +185,18 @@ export function CourseLibrary({ onPick, emptyText = "Aucun circuit enregistré :
  * il remplace les balises du circuit existant ; sinon il est ajouté.
  */
 export function applyLibraryCourse(src, { replace = null } = {}) {
-  const base = { length: src.length || 0, climb: src.climb || 0, controls: [...src.controls], ...(src.id ? { libraryId: src.id, name: src.name } : {}) };
+  const fg2 = src.kind === 'fg2';
+  const base = {
+    length: src.length || 0,
+    climb: src.climb || 0,
+    controls: [...src.controls],
+    // Circuit FG2 : boucle imposée et circuits attribués (absents pour un circuit FG1)
+    kind: fg2 ? 'fg2' : undefined,
+    loop: fg2 ? [...src.loop] : undefined,
+    laps: fg2 ? src.laps : undefined,
+    variants: fg2 ? src.variants.map((v) => [...v]) : undefined,
+    ...(src.id ? { libraryId: src.id, name: src.name } : {}),
+  };
   let doc;
   if (replace) doc = { ...replace, ...base };
   else {
@@ -165,7 +210,15 @@ export function applyLibraryCourse(src, { replace = null } = {}) {
     if (!cls.courseId || !store.courses.has(cls.courseId)) ops.push(putOp('class', { ...cls, courseId: doc.id }));
   }
   mutate(ops);
-  toast(`Circuit repris : ${doc.controls.length} balises (${doc.controls.join(' ')}).`, 'success');
+  // Course au score : le barème suit le circuit (FG1 → « Barème CM1 », FG2 → « Barème FG2 »).
+  if (store.event?.mode === 'score' && src.id) {
+    const b = baremeForCircuit(src);
+    if (b) {
+      updateEvent({ scoringId: b.id, scoringName: b.name, scoring: scoringFromBareme(b), scoringConfirmed: true });
+      toast(`Barème « ${b.name} » sélectionné automatiquement.`, 'success');
+    }
+  }
+  toast(fg2 ? `Circuit FG2 repris : ${circuitSummary(doc)}.` : `Circuit repris : ${doc.controls.length} balises (${doc.controls.join(' ')}).`, 'success');
   return doc;
 }
 
