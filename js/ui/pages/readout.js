@@ -209,7 +209,7 @@ function RecentReads({ selected, onSelect }) {
           <small class="mono">${r.number}${comp ? ' · ' + (s.classes.get(comp.classId)?.name || '') : ''}</small>
         </span>
         <span class="recent-res">
-          ${res ? html`<${StatusPill} status=${res.status} nc=${comp.nc} />${res.status === 'OK' ? html`<span class="mono small">${fmtDuration(res.time)}</span>` : ''}` : !comp && !r.archived ? html`<${Badge} kind="warn">à traiter<//>` : ''}
+          ${res ? html`<${StatusPill} status=${res.status} res=${res} nc=${comp.nc} />${res.status === 'OK' ? html`<span class="mono small">${fmtDuration(res.time)}</span>` : ''}` : !comp && !r.archived ? html`<${Badge} kind="warn">à traiter<//>` : ''}
         </span>
       </button>`;
     })}

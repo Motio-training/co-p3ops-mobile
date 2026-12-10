@@ -4,7 +4,7 @@
 //  - classique (event.mode absent ou 'classic') : postes à poinçonner dans l'ordre, PM si poste manquant ;
 //  - au score militaire (event.mode === 'score') : balises dans n'importe quel ordre, 1re balise imposée,
 //    note /20 calculée avec le barème (voir scoring.js), regroupement par section.
-import { DAY, HALF_DAY, resolve12h } from '../core/time.js';
+import { DAY, HALF_DAY, fmtClock, resolve12h } from '../core/time.js';
 import { compareText } from '../core/util.js';
 import { computeNote, scoringOf } from './scoring.js';
 
@@ -188,6 +188,23 @@ export function matchFg2(punches, seq, circuit, loopSize = seq.length) {
   };
 }
 
+/** Libellé du statut : « Sans temps » plutôt que « PM » quand aucun poste ne manque (départ/arrivée en cause). */
+export function statusLabel(res) {
+  if (res.status === 'MP' && res.missing.length === 0) return 'Sans temps';
+  return STATUS_LABEL[res.status];
+}
+
+/** Raison courte d'une absence de note (écran public, listes) : « Sans départ », « Arrivée avant départ »… */
+export function shortReason(res) {
+  if (res.status === 'DNF') return 'Sans arrivée';
+  if (res.status !== 'MP') return '';
+  const w = res.warnings.find((x) => x !== 'Aucune catégorie' && x !== 'Heure corrigée manuellement') || '';
+  if (w.startsWith('Heure de départ inconnue')) return 'Sans départ';
+  if (w.startsWith("Heure d'arrivée")) return 'Arrivée avant départ';
+  if (w.startsWith('Aucun circuit')) return 'Sans circuit';
+  return w;
+}
+
 /** Détail lisible des balises fautives FG2 : « 101 (2e boucle), 45 ». */
 export function fg2FaultText(f) {
   const lap = (n) => (n === 1 ? '1re' : `${n}e`);
@@ -355,14 +372,14 @@ export function evaluate(comp, read, course, event) {
     r.warnings.push('Aucun circuit associé à la catégorie');
   } else if (start == null) {
     r.status = 'MP';
-    r.warnings.push('Heure de départ inconnue');
+    r.warnings.push(card ? 'Heure de départ inconnue : boîtier Départ non poinçonné' : 'Heure de départ inconnue');
   } else if (!score && r.missing.length) {
     r.status = 'MP';
   } else if (finish == null) {
     r.status = 'DNF';
   } else if (finish < start) {
     r.status = 'MP';
-    r.warnings.push("Heure d'arrivée antérieure au départ");
+    r.warnings.push(`Heure d'arrivée (${fmtClock(finish)}) antérieure au départ (${fmtClock(start)}) : boîtiers Départ et Arrivée pas à la même heure`);
   } else {
     r.status = 'OK';
   }

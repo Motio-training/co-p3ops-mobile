@@ -4092,6 +4092,20 @@ button.rank-row:focus-visible {
   font-size: 14px;
 }
 
+.last-expected.last-ok {
+  color: #6fdc98;
+  font-weight: 700;
+}
+
+.last-reason {
+  display: block;
+  margin: 4px 0 0 !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  opacity: 1 !important;
+  line-height: 1.2;
+}
+
 .last-note {
   flex: none;
   min-width: 170px;

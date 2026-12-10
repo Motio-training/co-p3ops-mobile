@@ -65,7 +65,7 @@ export function ScoreSummary({ res }) {
     ${res.fg2 &&
     html`<div class="score-line">
       <span>Circuit ${res.fg2.circuit ?? '?'} : <b class="mono">${res.fg2.controls.join('-')}</b>${res.fg2.assigned ? '' : ' (déduit des poinçons)'}</span>
-      <strong class=${res.fg2.loopMissing.length ? 'text-err' : 'text-ok'}>${res.fg2.loopMissing.length ? `boucles incomplètes` : `${res.fg2.laps} boucles complètes`}</strong>
+      <strong class=${res.fg2.loopMissing.length ? 'text-err' : 'text-ok'}>${res.fg2.loopMissing.length ? `Boucles incomplètes` : `${res.fg2.laps} Boucles OK`}</strong>
     </div>`}
     ${res.fg2?.faults > 0 &&
     html`<div class="score-line"><span>Balises fautives</span><span class="text-err small">${fg2FaultText(res.fg2)}</span></div>`}
@@ -303,7 +303,7 @@ export function ReadDetail({ readId }) {
         ${score && st === 'OK'
           ? html`<div class="read-note"><span class="mono">${res.note}</span><small>/20</small></div>
               <div class="read-rank"><span class="mono">${fmtDuration(res.time)}</span> · ${res.validated}/${res.totalControls} balises</div>`
-          : html`<${StatusPill} status=${st} nc=${comp.nc} />
+          : html`<${StatusPill} status=${st} nc=${comp.nc} res=${res} />
               <div class="read-time mono">${res.time != null ? fmtDuration(res.time) : '—'}</div>`}
         ${row?.place != null && html`<div class="read-rank">${ordinal(row.place)} sur ${ranked}${!score && row.behind > 0 ? html` · <span class="mono">${fmtBehind(row.behind)}</span>` : ''}</div>`}
       </div>

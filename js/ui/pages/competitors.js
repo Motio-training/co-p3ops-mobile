@@ -160,7 +160,7 @@ export function CompetitorModal({ comp, onClose, defaults = {} }) {
     html`<details class="disclosure" open=${!!read}>
       <summary>Résultat et corrections</summary>
       <div class="result-line">
-        <${StatusPill} status=${res.status} nc=${comp.nc} />
+        <${StatusPill} status=${res.status} res=${res} nc=${comp.nc} />
         ${score && res.note != null && html`<span class="big-time">${res.note} / 20</span>`}
         <span class="mono big-time">${res.time != null ? fmtDuration(res.time) : '—'}</span>
         <span class="muted">Départ ${fmtClock(res.start) || '—'} · Arrivée ${fmtClock(res.finish) || '—'}</span>
@@ -432,7 +432,7 @@ export function CompetitorsPage() {
                   <td class="num mono" data-l="Puce">${c.card || html`<span class="text-warn">—</span>`}${c.rented ? html` <${Badge} kind="info" title="Puce prêtée">L<//>` : ''}</td>
                   <td class=${'num mono' + (score ? ' tc-hide-m' : '')} data-l="Départ">${fmtClock(c.startTime)}</td>
                   <td class="tc-wide">
-                    ${!named && res.status === 'RUN' ? html`<span class="muted small">Disponible</span>` : html`<${StatusPill} status=${res.status} nc=${c.nc} />`}
+                    ${!named && res.status === 'RUN' ? html`<span class="muted small">Disponible</span>` : html`<${StatusPill} status=${res.status} res=${res} nc=${c.nc} />`}
                     ${score && res.note != null ? html` <strong>${res.note}/20</strong>` : ''}
                     ${res.time != null && res.status !== 'RUN' ? html` <span class="mono">${fmtDuration(res.time)}</span>` : ''}
                   </td>

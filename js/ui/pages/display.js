@@ -5,7 +5,7 @@ import { html, useEffect, useRef, useState } from '../../lib.js';
 import { getDerived, openEvent } from '../../core/store.js';
 import { personName } from '../../core/util.js';
 import { fmtDuration } from '../../core/time.js';
-import { STATUS_LABEL, isScoreMode, sectionLabel } from '../../domain/results.js';
+import { isScoreMode, sectionLabel, shortReason, statusLabel } from '../../domain/results.js';
 import { Icon, Logo } from '../icons.js';
 import { Spinner } from '../components.js';
 import { useNow, useStore } from '../hooks.js';
@@ -184,7 +184,7 @@ function Banner({ item, index, count, onPrev, onNext }) {
       ? html`<div class="last-fact">
           <span>Circuit</span>
           <b class=${fg2.loopMissing.length ? 'last-bad' : 'last-good'}>${fg2.circuit ?? '—'}</b>
-          <small class="last-expected">${fg2.loopMissing.length ? 'boucles incomplètes' : `${fg2.laps} boucles OK`}</small>
+          <small class=${'last-expected' + (fg2.loopMissing.length ? '' : ' last-ok')}>${fg2.loopMissing.length ? 'Boucles incomplètes' : `${fg2.laps} Boucles OK`}</small>
         </div>`
       : html`<div class="last-fact">
           <span>Première balise</span>
@@ -192,7 +192,7 @@ function Banner({ item, index, count, onPrev, onNext }) {
           ${first.ok === false && first.expected != null && html`<small class="last-expected">imposée : ${first.expected}</small>`}
         </div>`}
     <div class="last-fact"><span>Temps</span><b class="mono">${res.time != null ? fmtDuration(res.time) : '—'}</b></div>
-    <div class=${'last-note' + (ok ? '' : ' bad')}>${ok ? html`${res.note}<small>/20</small>` : html`<span class="last-status">${STATUS_LABEL[res.status]}</span>`}</div>
+    <div class=${'last-note' + (ok ? '' : ' bad')}>${ok ? html`${res.note}<small>/20</small>` : html`<span class="last-status">${statusLabel(res)}</span>${shortReason(res) && html`<small class="last-reason">${shortReason(res)}</small>`}`}</div>
   `);
 }
 
@@ -256,7 +256,7 @@ function ScoreDisplay() {
             ? html`${row.res.note}<small class="d-unit">/20</small>`
             : row.res.status === 'DNF'
               ? html`<span class="d-st d-st-alert">Manque arrivée</span>`
-              : html`<span class="d-st">${STATUS_LABEL[row.res.status]}</span>`}</span>
+              : html`<span class="d-st">${statusLabel(row.res)}</span>`}</span>
         </button>`
       )}
     </main>
@@ -335,7 +335,7 @@ function ClassicDisplay() {
                           <td class="d-name">${personName(row.comp)}<small>${row.comp.club}</small></td>
                           <td class="d-time mono">
                             ${row.res.status === 'OK' && row.comp.nc && html`<span class="d-st">NC </span>`}
-                            ${row.res.status === 'OK' ? fmtDuration(row.res.time) : html`<span class="d-st">${STATUS_LABEL[row.res.status]}</span>`}
+                            ${row.res.status === 'OK' ? fmtDuration(row.res.time) : html`<span class="d-st">${statusLabel(row.res)}</span>`}
                           </td>
                         </tr>`
                       )}
@@ -353,7 +353,7 @@ function ClassicDisplay() {
         const c = s.competitors.get(r.competitorId);
         const res = d.results.get(c.id);
         const row = d.rowByComp.get(c.id);
-        const detail = [s.classes.get(c.classId)?.name, res.status === 'OK' ? fmtDuration(res.time) : STATUS_LABEL[res.status], row?.place && (row.place === 1 ? '1er' : `${row.place}e`)]
+        const detail = [s.classes.get(c.classId)?.name, res.status === 'OK' ? fmtDuration(res.time) : statusLabel(res), row?.place && (row.place === 1 ? '1er' : `${row.place}e`)]
           .filter(Boolean)
           .join(' · ');
         return html`<span class="ticker-item" key=${r.id}><b>${personName(c)}</b> ${detail}</span>`;

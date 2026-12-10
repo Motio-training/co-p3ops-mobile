@@ -44,7 +44,7 @@ function ResultTable({ rows, onOpen }) {
           <td>${row.comp.club}</td>
           <td class="num mono">${row.res.status === 'RUN' ? '' : fmtDuration(row.res.time)}</td>
           <td class="num mono muted">${row.place != null ? fmtBehind(row.behind) : ''}</td>
-          <td class="w-status">${(row.res.status !== 'OK' || row.comp.nc) && html`<${StatusPill} status=${row.res.status} nc=${row.comp.nc} />`}</td>
+          <td class="w-status">${(row.res.status !== 'OK' || row.comp.nc) && html`<${StatusPill} status=${row.res.status} res=${row.res} nc=${row.comp.nc} />`}</td>
         </tr>`
       )}
     </tbody>
@@ -67,7 +67,7 @@ function ScoreTable({ rows, onOpen }) {
             ? html`<td class="num sc-first" data-l="Circuit">${res.fg2?.circuit ? html`<span class=${res.fg2.assigned ? '' : 'text-warn'} title=${res.fg2.controls.join('-')}>${res.fg2.circuit}</span>` : comp.circuit ?? ''}</td>`
             : html`<td class="num sc-first" data-l="1re">${res.first?.expected != null ? html`<span class=${res.first.ok ? 'text-ok' : 'text-err'}>${res.first.ok ? '✓' : '✗'} ${res.first.expected}</span>` : ''}</td>`}
           <td class="num sc-note"><strong class="note">${res.note ?? ''}</strong>${res.note != null ? html`<small class="sc-on20">/20</small>` : ''}</td>
-          <td class="w-status sc-status">${(res.status !== 'OK' || comp.nc) && html`<${StatusPill} status=${res.status} nc=${comp.nc} />`}</td>
+          <td class="w-status sc-status">${(res.status !== 'OK' || comp.nc) && html`<${StatusPill} status=${res.status} res=${res} nc=${comp.nc} />`}</td>
         </tr>`;
       })}
     </tbody>
@@ -87,7 +87,7 @@ function SplitTable({ rows, course, onOpen }) {
         (row) => html`<tr key=${row.comp.id} class="clickable" onClick=${() => onOpen(row.comp)}>
           <td class="num w-pl"><strong>${row.place ?? ''}</strong></td>
           <td class="sticky-name"><strong>${personName(row.comp)}</strong><br /><small class="muted">${row.comp.club}</small></td>
-          <td class="num mono">${row.res.status === 'OK' ? fmtDuration(row.res.time) : html`<${StatusPill} status=${row.res.status} nc=${row.comp.nc} />`}</td>
+          <td class="num mono">${row.res.status === 'OK' ? fmtDuration(row.res.time) : html`<${StatusPill} status=${row.res.status} res=${row.res} nc=${row.comp.nc} />`}</td>
           ${controls.map((_, i) => {
             const sp = row.res.splits[i];
             if (!sp || sp.missing) return html`<td class="num text-err">—</td>`;

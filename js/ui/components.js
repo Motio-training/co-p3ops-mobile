@@ -3,7 +3,7 @@ import { html, useEffect, useRef, useState } from '../lib.js';
 import { Icon } from './icons.js';
 import { bus } from '../core/bus.js';
 import { fmtClock, parseClock } from '../core/time.js';
-import { STATUS_LABEL, STATUS_TITLE } from '../domain/results.js';
+import { STATUS_LABEL, STATUS_TITLE, shortReason, statusLabel } from '../domain/results.js';
 
 export { Icon };
 
@@ -57,9 +57,11 @@ export function Field({ label, hint, error, children, class: cls = '' }) {
   </label>`;
 }
 
-export function StatusPill({ status, nc }) {
+export function StatusPill({ status, nc, res }) {
   if (status === 'OK' && nc) return html`<span class="pill pill-nc" title="Hors classement">NC</span>`;
-  return html`<span class=${'pill pill-' + status.toLowerCase()} title=${STATUS_TITLE[status]}>${STATUS_LABEL[status]}</span>`;
+  const label = res && res.status === status ? statusLabel(res) : STATUS_LABEL[status];
+  const title = label !== STATUS_LABEL[status] ? shortReason(res) : STATUS_TITLE[status];
+  return html`<span class=${'pill pill-' + status.toLowerCase()} title=${title}>${label}</span>`;
 }
 
 export function Badge({ children, kind = 'muted', title }) {
