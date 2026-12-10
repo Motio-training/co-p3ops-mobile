@@ -5,11 +5,29 @@ import { toast } from '../../core/bus.js';
 import { delOp, getDerived, mutate, putOp, store } from '../../core/store.js';
 import { plural, uid } from '../../core/util.js';
 import { checkScoreFile } from '../../io/entries-check.js';
-import { sectionLabel } from '../../domain/results.js';
+import { fg2Variant, isFg2Course, sectionLabel } from '../../domain/results.js';
+import { loadSettings, settings } from '../../core/settings.js';
+import { applyLibraryCourse } from './courses.js';
+import { go } from '../hooks.js';
 import { Button, Icon, Modal } from '../components.js';
 import { EMPTY_COMPETITOR } from './competitors.js';
 
 const MAX_SHOWN = 60;
+
+/**
+ * Circuit de la liste qui convient au fichier importé :
+ *  - FG2 : un circuit FG2 qui connaît tous les circuits attribués du fichier ;
+ *  - FG1 : un circuit FG1 qui contient toutes les 1res balises du fichier.
+ * Le circuit déjà choisi pour la course est préféré s'il convient. Renvoie null si aucun ne convient.
+ */
+export function circuitForEntries(kind, entries, circuits, current = null) {
+  const fits = (c) =>
+    kind === 'fg2'
+      ? c.kind === 'fg2' && entries.every((e) => fg2Variant(c, e.circuit))
+      : c.kind !== 'fg2' && (c.controls || []).length > 0 && entries.every((e) => (c.controls || []).includes(Number(e.firstControl)));
+  const ok = circuits.filter(fits);
+  return ok.find((c) => current && c.id === current.libraryId) || ok[0] || null;
+}
 
 export function ScoreImportModal({ source, onClose, onRetry }) {
   const check = useMemo(() => checkScoreFile(source), [source]);
@@ -18,7 +36,7 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
   const withRead = existing.filter((c) => d.readsByComp.has(c.id));
   const ok = check.errors.length === 0 && check.entries.length > 0;
 
-  const save = () => {
+  const save = async () => {
     if (!ok) return;
     const ops = [];
     // Catégorie unique de la course au score, reliée au circuit
@@ -59,6 +77,19 @@ export function ScoreImportModal({ source, onClose, onRetry }) {
     mutate(ops);
     toast(`Inscriptions enregistrées : ${plural(check.named.length, 'personnel', 'personnels')}${check.nameless.length ? `, ${check.nameless.length} puces sans nom` : ''}.`, 'success');
     onClose();
+
+    // Circuit et barème choisis d'après le fichier (FG1 ou FG2), puis direction « Course prête ».
+    await loadSettings();
+    const current = [...store.courses.values()].find((c) => c.controls?.length) || null;
+    const fitsCurrent =
+      current && (check.kind === 'fg2' ? isFg2Course(current) && check.entries.every((e) => fg2Variant(current, e.circuit)) : !isFg2Course(current) && check.entries.every((e) => current.controls.includes(Number(e.firstControl))));
+    const lib = circuitForEntries(check.kind, check.entries, settings.circuits, current);
+    if (lib && !(fitsCurrent && current.libraryId === lib.id && store.event?.scoringConfirmed)) applyLibraryCourse(lib, { replace: current });
+    if (lib || (fitsCurrent && store.event?.scoringConfirmed)) go(`e/${store.eventId}/deroule/pret`);
+    else {
+      toast(`Aucun circuit ${check.kind === 'fg2' ? 'FG2' : 'FG1'} de la liste ne correspond au fichier : choisissez-le à l'étape « Balises du circuit ».`, 'warning', { duration: 8000 });
+      go(`e/${store.eventId}/deroule/circuit`);
+    }
   };
 
   const shown = check.errors.slice(0, MAX_SHOWN);
