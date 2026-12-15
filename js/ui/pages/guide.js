@@ -6,7 +6,7 @@ import { confirmDialog, toast } from '../../core/bus.js';
 import { compareText, downloadFile, personName, plural } from '../../core/util.js';
 import { scoringFromBareme, sameScoring } from '../../core/settings.js';
 import { fg2Variant, isFg2Course, sectionKey, sectionLabel } from '../../domain/results.js';
-import { printHtml, resultsHtml } from '../../io/reports.js';
+import { exportWaveStartList, printHtml, resultsHtml, waveStartListHtml } from '../../io/reports.js';
 import { Button, Icon, Modal } from '../components.js';
 import { go, useSettings, useStore } from '../hooks.js';
 import { ControlChips, Fg2Plan, applyLibraryCourse, circuitSummary } from './courses.js';
@@ -97,6 +97,7 @@ export function GuidePage({ sub }) {
   const [baremeEdit, setBaremeEdit] = useState(null);
   const [editComp, setEditComp] = useState(null);
   const [blankChoice, setBlankChoice] = useState(false);
+  const [startListOpen, setStartListOpen] = useState(false);
 
   const comps = [...s.competitors.values()];
   const named = comps.filter((c) => c.lastName || c.firstName);
@@ -313,6 +314,8 @@ export function GuidePage({ sub }) {
             ${started
               ? html`<p class="muted">${blank ? plural(readComps.length, 'doigt lu', 'doigts lus') : `${readCount} / ${expected.length} doigts lus`}${d.unassigned.length ? ` · ${d.unassigned.length} puce(s) à traiter` : ''}.</p>`
               : ''}
+            <div class="ready-extra"><${Button} icon="printer" onClick=${() => setStartListOpen(true)}>Liste de départ à afficher (A3)</${Button}></div>
+            ${startListOpen && html`<${StartListModal} zero=${ev.zeroTime} onClose=${() => setStartListOpen(false)} />`}
             <button type="button" class="btn-start" onClick=${startRace}>
               <${Icon} name="play" size=${26} />
               <span>${started ? 'Reprendre la lecture des doigts' : 'Lancer la course'}</span>
@@ -417,6 +420,31 @@ export function GuidePage({ sub }) {
 }
 
 /** Choix du fichier d'inscription vierge à télécharger : FG1 ou FG2 (circuits et notation différents). */
+const toSeconds = (v) => {
+  const [h, m] = String(v || '10:00').split(':').map(Number);
+  return (h || 0) * 3600 + (m || 0) * 60;
+};
+
+/** Liste de départ à afficher : 5 par 5, une vague par minute, A3 portrait, 80 lignes par page. */
+export function StartListModal({ onClose, zero }) {
+  const [time, setTime] = useState(String(Math.floor((zero ?? 36000) / 3600)).padStart(2, '0') + ':' + String(Math.floor(((zero ?? 36000) % 3600) / 60)).padStart(2, '0'));
+  const [size, setSize] = useState(5);
+  const [minutes, setMinutes] = useState(1);
+  const opts = () => ({ first: toSeconds(time), size: Math.max(1, size | 0), interval: Math.max(1, Number(minutes) || 1) * 60 });
+  return html`<${Modal} title="Liste de départ à afficher" onClose=${onClose}>
+    <p class="muted">Format A3 portrait, 80 noms par page. La couleur des lignes change à chaque vague. Les lignes des puces libres restent, à compléter sur place.</p>
+    <div class="form-grid">
+      <label class="field"><span>Premier départ</span><input type="time" value=${time} onInput=${(ev) => setTime(ev.target.value)} /></label>
+      <label class="field"><span>Personnes par vague</span><input type="number" min="1" max="40" value=${size} onInput=${(ev) => setSize(Number(ev.target.value))} /></label>
+      <label class="field"><span>Minutes entre deux vagues</span><input type="number" min="1" max="60" value=${minutes} onInput=${(ev) => setMinutes(Number(ev.target.value))} /></label>
+    </div>
+    <div class="modal-foot">
+      <${Button} icon="download" onClick=${() => { exportWaveStartList(opts()); onClose(); }}>Télécharger</${Button}>
+      <${Button} icon="printer" variant="primary" onClick=${() => { printHtml(waveStartListHtml(opts())); onClose(); }}>Imprimer (A3)</${Button}>
+    </div>
+  <//>`;
+}
+
 export function BlankFileChoice({ onClose }) {
   const pick = async (kind) => {
     onClose();

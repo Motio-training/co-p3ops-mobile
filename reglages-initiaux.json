@@ -249,55 +249,115 @@
    "code": 31
   },
   {
-   "code": 32
+   "code": 32,
+   "drift": 0,
+   "serial": 555191,
+   "battery": 68,
+   "checkedAt": 1796914632694
   },
   {
-   "code": 33
+   "code": 33,
+   "drift": 0,
+   "serial": 555480,
+   "battery": 70,
+   "checkedAt": 1796914484480
   },
   {
-   "code": 34
+   "code": 34,
+   "drift": 0,
+   "serial": 555326,
+   "battery": 69,
+   "checkedAt": 1796914597834
   },
   {
    "code": 35
   },
   {
-   "code": 36
+   "code": 36,
+   "drift": 0,
+   "serial": 555190,
+   "battery": 68,
+   "checkedAt": 1796914583664
   },
   {
-   "code": 37
+   "code": 37,
+   "drift": 0,
+   "serial": 555449,
+   "battery": 70,
+   "checkedAt": 1796914540594
   },
   {
-   "code": 38
+   "code": 38,
+   "drift": 0,
+   "serial": 555433,
+   "battery": 70,
+   "checkedAt": 1796914608628
   },
   {
-   "code": 39
+   "code": 39,
+   "drift": 0,
+   "serial": 556177,
+   "battery": 70,
+   "checkedAt": 1796914671476
   },
   {
-   "code": 40
+   "code": 40,
+   "drift": 0,
+   "serial": 556428,
+   "battery": 70,
+   "checkedAt": 1796914653193
   },
   {
-   "code": 41
+   "code": 41,
+   "drift": 0,
+   "serial": 556203,
+   "battery": 70,
+   "checkedAt": 1796914564816
   },
   {
-   "code": 42
+   "code": 42,
+   "drift": 0,
+   "serial": 555454,
+   "battery": 70,
+   "checkedAt": 1796914644529
   },
   {
-   "code": 43
+   "code": 43,
+   "drift": 0,
+   "serial": 556199,
+   "battery": 70,
+   "checkedAt": 1796914570549
   },
   {
-   "code": 44
+   "code": 44,
+   "drift": 0,
+   "serial": 556146,
+   "battery": 70,
+   "checkedAt": 1796914347959
   },
   {
-   "code": 45
+   "code": 45,
+   "drift": 0,
+   "serial": 555508,
+   "battery": 70,
+   "checkedAt": 1796914307543
   },
   {
    "code": 46
   },
   {
-   "code": 47
+   "code": 47,
+   "drift": 0,
+   "serial": 555338,
+   "battery": 70,
+   "checkedAt": 1796914661592
   },
   {
-   "code": 48
+   "code": 48,
+   "drift": 0,
+   "serial": 555237,
+   "battery": 68,
+   "checkedAt": 1796914504806
   },
   {
    "code": 49,
@@ -314,13 +374,25 @@
    "checkedAt": 1795773268601
   },
   {
-   "code": 101
+   "code": 101,
+   "drift": 0,
+   "serial": 72075,
+   "battery": 78,
+   "checkedAt": 1796914260814
   },
   {
-   "code": 110
+   "code": 110,
+   "drift": 0,
+   "serial": 74205,
+   "battery": 78,
+   "checkedAt": 1796914231448
   },
   {
-   "code": 117
+   "code": 117,
+   "drift": 0,
+   "serial": 78787,
+   "battery": 50,
+   "checkedAt": 1796914203885
   }
  ],
  "boitiers": [
@@ -458,44 +530,762 @@
    "checkedAt": 1795773252402
   },
   {
+   "code": 11,
+   "mode": 4,
+   "drift": 0,
+   "model": "BSF8",
    "serial": 513348,
+   "battery": 53,
    "history": [
     {
-     "at": 1795773414222,
-     "action": "Mis à l'heure",
-     "mode": 4,
+     "at": 1796914409406,
      "code": 11,
-     "battery": 54,
-     "drift": 0
+     "mode": 4,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 53
+    },
+    {
+     "at": 1796914407372,
+     "code": 11,
+     "mode": 4,
+     "drift": 1,
+     "action": "Contrôle",
+     "battery": 53
+    },
+    {
+     "at": 1795773414222,
+     "code": 11,
+     "mode": 4,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 54
     },
     {
      "at": 1795773411933,
-     "action": "Contrôle",
-     "mode": 4,
      "code": 11,
-     "battery": 54,
-     "drift": 4060
+     "mode": 4,
+     "drift": 4060,
+     "action": "Contrôle",
+     "battery": 54
     },
     {
      "at": 1795773365870,
-     "action": "Contrôle",
-     "mode": 4,
      "code": 11,
-     "battery": 54,
-     "drift": 4060
+     "mode": 4,
+     "drift": 4060,
+     "action": "Contrôle",
+     "battery": 54
     }
    ],
-   "model": "BSF8",
-   "mode": 4,
-   "code": 11,
-   "battery": 54,
-   "capacityMah": null,
-   "usedMah": null,
-   "batteryDate": null,
+   "usedMah": 468,
+   "firmware": "656",
+   "checkedAt": 1796914409406,
+   "clockSetAt": 1796914409406,
+   "batteryDate": "12/11/2020",
+   "capacityMah": 1000,
+   "firstSeenAt": 1795773365870
+  },
+  {
+   "code": 117,
+   "mode": 2,
    "drift": 0,
-   "firstSeenAt": 1795773365870,
-   "checkedAt": 1795773414222,
-   "clockSetAt": 1795773414222
+   "model": "BSF7",
+   "serial": 78787,
+   "battery": 50,
+   "history": [
+    {
+     "at": 1796914203885,
+     "code": 117,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 50
+    },
+    {
+     "at": 1796914200985,
+     "code": 117,
+     "mode": 2,
+     "drift": 4069,
+     "action": "Contrôle",
+     "battery": 50
+    }
+   ],
+   "usedMah": 997,
+   "firmware": "656",
+   "checkedAt": 1796914203885,
+   "clockSetAt": 1796914203885,
+   "batteryDate": "13/01/2014",
+   "capacityMah": 2000,
+   "firstSeenAt": 1796914200985
+  },
+  {
+   "code": 110,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF7",
+   "serial": 74205,
+   "battery": 78,
+   "history": [
+    {
+     "at": 1796914231447,
+     "code": 110,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 78
+    },
+    {
+     "at": 1796914229815,
+     "code": 110,
+     "mode": 2,
+     "drift": 4517,
+     "action": "Contrôle",
+     "battery": 78
+    }
+   ],
+   "usedMah": 437,
+   "firmware": "656",
+   "checkedAt": 1796914231447,
+   "clockSetAt": 1796914231447,
+   "batteryDate": "13/01/2014",
+   "capacityMah": 2000,
+   "firstSeenAt": 1796914229815
+  },
+  {
+   "code": 101,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF7",
+   "serial": 72075,
+   "battery": 78,
+   "history": [
+    {
+     "at": 1796914260813,
+     "code": 101,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 78
+    },
+    {
+     "at": 1796914259436,
+     "code": 101,
+     "mode": 2,
+     "drift": 3954,
+     "action": "Contrôle",
+     "battery": 78
+    }
+   ],
+   "usedMah": 432,
+   "firmware": "656",
+   "checkedAt": 1796914260813,
+   "clockSetAt": 1796914260813,
+   "batteryDate": "13/01/2014",
+   "capacityMah": 2000,
+   "firstSeenAt": 1796914259436
+  },
+  {
+   "code": 45,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555508,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914307543,
+     "code": 45,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914306176,
+     "code": 45,
+     "mode": 2,
+     "drift": 4129,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 304,
+   "firmware": "656",
+   "checkedAt": 1796914307543,
+   "clockSetAt": 1796914307543,
+   "batteryDate": "02/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914306176
+  },
+  {
+   "code": 44,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 556146,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914347958,
+     "code": 44,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914342708,
+     "code": 44,
+     "mode": 2,
+     "drift": 4109,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 297,
+   "firmware": "656",
+   "checkedAt": 1796914347958,
+   "clockSetAt": 1796914347958,
+   "batteryDate": "12/01/2023",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914342708
+  },
+  {
+   "code": 1,
+   "mode": 7,
+   "drift": 0,
+   "model": "BS8-SI-Master",
+   "serial": 514139,
+   "battery": 37,
+   "history": [
+    {
+     "at": 1796914417760,
+     "code": 1,
+     "mode": 7,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 37
+    },
+    {
+     "at": 1796914415917,
+     "code": 1,
+     "mode": 7,
+     "drift": 4062,
+     "action": "Contrôle",
+     "battery": 37
+    }
+   ],
+   "usedMah": 627,
+   "firmware": "656",
+   "checkedAt": 1796914417760,
+   "clockSetAt": 1796914417760,
+   "batteryDate": "12/10/2020",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914415917
+  },
+  {
+   "code": 4,
+   "mode": 3,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 513317,
+   "battery": 49,
+   "history": [
+    {
+     "at": 1796914434528,
+     "code": 4,
+     "mode": 3,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 49
+    },
+    {
+     "at": 1796914433188,
+     "code": 4,
+     "mode": 3,
+     "drift": 4072,
+     "action": "Contrôle",
+     "battery": 49
+    }
+   ],
+   "usedMah": 506,
+   "firmware": "656",
+   "checkedAt": 1796914434528,
+   "clockSetAt": 1796914434528,
+   "batteryDate": "12/11/2020",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914433188
+  },
+  {
+   "code": 3,
+   "mode": 3,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 513326,
+   "battery": 49,
+   "history": [
+    {
+     "at": 1796914442557,
+     "code": 3,
+     "mode": 3,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 49
+    },
+    {
+     "at": 1796914441263,
+     "code": 3,
+     "mode": 3,
+     "drift": 4061,
+     "action": "Contrôle",
+     "battery": 49
+    }
+   ],
+   "usedMah": 509,
+   "firmware": "656",
+   "checkedAt": 1796914442557,
+   "clockSetAt": 1796914442557,
+   "batteryDate": "12/11/2020",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914441263
+  },
+  {
+   "code": 33,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555480,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914484480,
+     "code": 33,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914482958,
+     "code": 33,
+     "mode": 2,
+     "drift": 4136,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 305,
+   "firmware": "656",
+   "checkedAt": 1796914484480,
+   "clockSetAt": 1796914484480,
+   "batteryDate": "02/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914482958
+  },
+  {
+   "code": 48,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555237,
+   "battery": 68,
+   "history": [
+    {
+     "at": 1796914504805,
+     "code": 48,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 68
+    },
+    {
+     "at": 1796914502441,
+     "code": 48,
+     "mode": 2,
+     "drift": 4124,
+     "action": "Contrôle",
+     "battery": 68
+    }
+   ],
+   "usedMah": 319,
+   "firmware": "656",
+   "checkedAt": 1796914504805,
+   "clockSetAt": 1796914504805,
+   "batteryDate": "28/11/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914502441
+  },
+  {
+   "code": 37,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555449,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914540593,
+     "code": 37,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914539326,
+     "code": 37,
+     "mode": 2,
+     "drift": 4172,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 305,
+   "firmware": "656",
+   "checkedAt": 1796914540593,
+   "clockSetAt": 1796914540593,
+   "batteryDate": "02/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914539326
+  },
+  {
+   "code": 41,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 556203,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914564815,
+     "code": 41,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914553445,
+     "code": 41,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914552193,
+     "code": 41,
+     "mode": 2,
+     "drift": 4103,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 296,
+   "firmware": "656",
+   "checkedAt": 1796914564815,
+   "clockSetAt": 1796914564815,
+   "batteryDate": "12/01/2023",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914552193
+  },
+  {
+   "code": 43,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 556199,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914570548,
+     "code": 43,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914569027,
+     "code": 43,
+     "mode": 2,
+     "drift": 0,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 296,
+   "firmware": "656",
+   "checkedAt": 1796914570548,
+   "clockSetAt": 1796914570548,
+   "batteryDate": "12/01/2023",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914569027
+  },
+  {
+   "code": 36,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555190,
+   "battery": 68,
+   "history": [
+    {
+     "at": 1796914583664,
+     "code": 36,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 68
+    },
+    {
+     "at": 1796914582281,
+     "code": 36,
+     "mode": 2,
+     "drift": 4150,
+     "action": "Contrôle",
+     "battery": 68
+    }
+   ],
+   "usedMah": 318,
+   "firmware": "656",
+   "checkedAt": 1796914583664,
+   "clockSetAt": 1796914583664,
+   "batteryDate": "28/11/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914582281
+  },
+  {
+   "code": 34,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555326,
+   "battery": 69,
+   "history": [
+    {
+     "at": 1796914597831,
+     "code": 34,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 69
+    },
+    {
+     "at": 1796914595159,
+     "code": 34,
+     "mode": 2,
+     "drift": 4142,
+     "action": "Contrôle",
+     "battery": 69
+    }
+   ],
+   "usedMah": 307,
+   "firmware": "656",
+   "checkedAt": 1796914597831,
+   "clockSetAt": 1796914597831,
+   "batteryDate": "01/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914595159
+  },
+  {
+   "code": 38,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555433,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914608627,
+     "code": 38,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914607456,
+     "code": 38,
+     "mode": 2,
+     "drift": 4145,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 304,
+   "firmware": "656",
+   "checkedAt": 1796914608627,
+   "clockSetAt": 1796914608627,
+   "batteryDate": "02/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914607456
+  },
+  {
+   "code": 32,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555191,
+   "battery": 68,
+   "history": [
+    {
+     "at": 1796914632692,
+     "code": 32,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 68
+    },
+    {
+     "at": 1796914631065,
+     "code": 32,
+     "mode": 2,
+     "drift": 4131,
+     "action": "Contrôle",
+     "battery": 68
+    }
+   ],
+   "usedMah": 317,
+   "firmware": "656",
+   "checkedAt": 1796914632692,
+   "clockSetAt": 1796914632692,
+   "batteryDate": "28/11/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914631065
+  },
+  {
+   "code": 42,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555454,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914644528,
+     "code": 42,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914643035,
+     "code": 42,
+     "mode": 2,
+     "drift": 4114,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 303,
+   "firmware": "656",
+   "checkedAt": 1796914644528,
+   "clockSetAt": 1796914644528,
+   "batteryDate": "02/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914643035
+  },
+  {
+   "code": 40,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 556428,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914653193,
+     "code": 40,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914652288,
+     "code": 40,
+     "mode": 2,
+     "drift": 4114,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 296,
+   "firmware": "656",
+   "checkedAt": 1796914653193,
+   "clockSetAt": 1796914653193,
+   "batteryDate": "12/01/2023",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914652288
+  },
+  {
+   "code": 47,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 555338,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914661591,
+     "code": 47,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914660547,
+     "code": 47,
+     "mode": 2,
+     "drift": 4119,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 305,
+   "firmware": "656",
+   "checkedAt": 1796914661591,
+   "clockSetAt": 1796914661591,
+   "batteryDate": "01/12/2022",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914660547
+  },
+  {
+   "code": 39,
+   "mode": 2,
+   "drift": 0,
+   "model": "BSF8",
+   "serial": 556177,
+   "battery": 70,
+   "history": [
+    {
+     "at": 1796914671476,
+     "code": 39,
+     "mode": 2,
+     "drift": 0,
+     "action": "Mis à l'heure",
+     "battery": 70
+    },
+    {
+     "at": 1796914670496,
+     "code": 39,
+     "mode": 2,
+     "drift": 4081,
+     "action": "Contrôle",
+     "battery": 70
+    }
+   ],
+   "usedMah": 296,
+   "firmware": "656",
+   "checkedAt": 1796914671476,
+   "clockSetAt": 1796914671476,
+   "batteryDate": "12/01/2023",
+   "capacityMah": 1000,
+   "firstSeenAt": 1796914670496
   }
  ]
 }

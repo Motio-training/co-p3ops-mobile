@@ -2,7 +2,7 @@
 import { getDerived, store } from '../core/store.js';
 import { escapeHtml as e, compareText, formatDate, personName, slug, downloadFile } from '../core/util.js';
 import { fmtBehind, fmtClock, fmtDuration } from '../core/time.js';
-import { STATUS_LABEL, fg2FaultText, isScoreMode, sectionLabel } from '../domain/results.js';
+import { STATUS_LABEL, fg2FaultText, isFg2Course, isScoreMode, sectionLabel } from '../domain/results.js';
 import { toCsv } from './csv.js';
 import { resultListXml } from './iof.js';
 
@@ -262,6 +262,54 @@ export function startListHtml({ classIds = null, byTime = false } = {}) {
     }
   }
   return documentHtml(`Départs — ${store.event?.name || ''}`, body + footer(), PAGE_A4);
+}
+
+// --- Liste de départ par vagues (affichage coureurs, A3 portrait) --------------------------
+const WAVE_CSS = `
+@page{size:A3 portrait;margin:10mm 12mm}
+@media screen{body{max-width:1100px}}
+body{font-size:11pt}
+h1{font-size:20pt}
+table.wave{table-layout:fixed;margin:0;break-after:page}
+table.wave:last-of-type{break-after:auto}
+table.wave th{font-size:10pt;padding:1mm 2mm;background:#fff}
+table.wave td{height:4.3mm;padding:0 2mm;border-bottom:.3pt solid #bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5pt;line-height:4.2mm;vertical-align:middle}
+table.wave tr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+tr.w0 td{background:#fff2e0}
+tr.w1 td{background:#dcebfa}
+tr.first td{border-top:1.2pt solid #555}
+td.hr{font-weight:700;font-variant-numeric:tabular-nums}
+td.blank{background-image:none}
+.sub b{color:#111}
+`;
+
+/** Départ toutes les `interval` secondes par vague de `size` personnes ; 80 lignes par page. */
+export function waveStartListHtml({ first = 36000, size = 5, interval = 60, perPage = 80 } = {}) {
+  const hasName = (c) => c.lastName || c.firstName;
+  const comps = [...store.competitors.values()]
+    .filter((c) => c.status !== 'DNS')
+    .sort((a, b) => !!hasName(b) - !!hasName(a) || compareText(sectionLabel(String(a.section ?? '')), sectionLabel(String(b.section ?? ''))) || compareText(a.lastName, b.lastName) || compareText(a.firstName, b.firstName));
+  const fg2 = isFg2Course([...store.courses.values()][0]);
+  const pages = Math.max(1, Math.ceil(comps.length / perPage));
+  let body = header('Liste de départ');
+  body += `<p class="sub">Départ <b>${size} par ${size}</b>, un départ toutes les <b>${interval % 60 ? `${interval} s` : `${interval / 60} min`}</b> · ${comps.length} personnes · premier départ à <b>${fmtClock(first).slice(0, 5)}</b></p>`;
+  for (let p = 0; p < pages; p++) {
+    body += `<table class="wave"><colgroup><col style="width:17mm"><col style="width:20mm"><col><col style="width:46mm">${fg2 ? '<col style="width:22mm">' : ''}<col style="width:34mm"></colgroup><thead><tr><th>Heure</th><th>Vague</th><th>Nom</th><th>Section</th>${fg2 ? '<th>Circuit</th>' : ''}<th>Puce</th></tr></thead><tbody>`;
+    for (let i = p * perPage; i < Math.min(comps.length, (p + 1) * perPage); i++) {
+      const c = comps[i];
+      const wave = Math.floor(i / size);
+      const named = hasName(c);
+      body += `<tr class="w${wave % 2}${i % size === 0 ? ' first' : ''}"><td class="hr">${fmtClock(first + wave * interval).slice(0, 5)}</td><td>${i % size === 0 ? wave + 1 : ''}</td><td>${named ? e(personName(c)) : ''}</td><td>${e(c.section ? sectionLabel(String(c.section)) : '')}</td>${
+        fg2 ? `<td>${e(c.circuit ?? '')}</td>` : ''
+      }<td class="num">${e(c.card || '')}${c.rented ? ' <span class="muted">(louée)</span>' : ''}</td></tr>`;
+    }
+    body += '</tbody></table>';
+  }
+  return documentHtml(`Liste de départ — ${store.event?.name || ''}`, body, WAVE_CSS);
+}
+
+export function exportWaveStartList(opts) {
+  downloadFile(`${base()}-liste-depart.html`, waveStartListHtml(opts), 'text/html;charset=utf-8');
 }
 
 // --- Ticket de temps intermédiaires (imprimante 80 mm) ------------------------------------
